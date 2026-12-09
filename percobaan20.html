@@ -990,17 +990,20 @@ function previewSelectedPhoto(event, slot) {
                 return;
             }
 
-            const newOrder = {
-                id: Date.now(),
-                wo: document.getElementById("inputWO").value.trim(),
-                poNumber: document.getElementById("inputPO").value.trim(),
-                spbDate: document.getElementById("inputSpbDate").value.trim(),
-                sjStatus: document.getElementById("inputStatusSJ").value,
-                items: collectedItems,
-                location: document.getElementById("inputLocation").value.trim(),
-                photo1: uploadedPhoto1Base64 || "",
-                photo2: uploadedPhoto2Base64 || ""
-            };
+            const payloadDasar = {
+          id: Date.now(),
+          wo: document.getElementById("inputWO").value.trim(),
+          poNumber: document.getElementById("inputPO").value.trim(),
+          spbDate: document.getElementById("inputSpbDate").value.trim(),
+          sjStatus: document.getElementById("inputStatusSJ").value,
+          items: collectedItems,
+          location: document.getElementById("inputLocation").value.trim(),
+          photo1: uploadedPhoto1Base64 || "",
+          photo2: uploadedPhoto2Base64 || ""
+        };
+        const newOrder = typeof ambilPayloadTambahan === "function"
+          ? ambilPayloadTambahan(payloadDasar)
+          : payloadDasar;
 
             try {
                 await fetch(APPS_SCRIPT_URL, {

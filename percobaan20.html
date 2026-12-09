@@ -755,6 +755,21 @@
             return dateStr;
         }
 
+		function formatTanggalSaja(val) {
+  if (!val) return "-";
+  const str = String(val).trim();
+  const matchISO = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (matchISO) {
+    const d = new Date(Number(matchISO[1]), Number(matchISO[2]) - 1, Number(matchISO[3]));
+    return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+  }
+  const parsed = new Date(str);
+  if (!isNaN(parsed.getTime())) {
+    return parsed.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+  }
+  return str;
+}
+
         function addPartRow(prefill = { name: "", partNumber: "", qty: "" }) {
             const container = document.getElementById("partRowsContainer");
             const rowIndex = container.children.length + 1;

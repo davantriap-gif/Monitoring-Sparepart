@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Workshop Sparepart Monitoring System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-image: linear-gradient(rgba(15, 23, 42, 0.58), rgba(15, 23, 42, 0.68)), url("images/foto-ut.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* HEADER NAVBAR */
+        .navbar {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-brand {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ffcc00;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* HALAMAN (VIEW MANAGER) */
+        .page-view {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        .page-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 1. LANDING PAGE / HOME MENU */
+        .welcome-card {
+            background: linear-gradient(135deg, rgba(255, 204, 0, 0.94), rgba(255, 165, 0, 0.94));
+            color: #1e293b;
+            padding: 22px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+        .welcome-card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 6px;
+        }
+        .welcome-card p {
+            font-size: 0.9rem;
+            opacity: 0.95;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .stat-box {
+            background: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(6px);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        .stat-box i {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+        }
+        .stat-number {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: #475569;
+        }
+
+        .menu-title {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        .menu-card {
+            background: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(6px);
+            padding: 18px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .menu-card:hover {
+            transform: translateY(-3px);
+            border-color: #ffcc00;
+            background: #ffffff;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+        .menu-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #0f172a;
+            flex-shrink: 0;
+        }
+        .menu-info h3 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+        .menu-info p {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        /* BUTTON BACK & ACTION */
+        .top-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .btn-back {
+            background: rgba(255, 255, 255, 0.92);
+            color: #0f172a;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .btn-refresh {
+            background: rgba(239, 246, 255, 0.95);
+            color: #1d4ed8;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        /* 2. CATALOG VIEW */
+        .search-box input {
+            width: 100%;
+            padding: 14px;
+            font-size: 0.95rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .search-box input:focus {
+            border-color: #ffcc00;
+            background: #ffffff;
+        }
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            border-radius: 12px;
+            border-left: 6px solid #2563eb;
+            padding: 16px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+        }
+        .card.pending-card {
+            border-left-color: #dc2626;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .po-badge {
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        .status-sj {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .sj-ready { background: #dcfce7; color: #15803d; }
+        .sj-pending { background: #fee2e2; color: #b91c1c; }
+
+        .info-row {
+            margin-bottom: 6px;
+            font-size: 0.88rem;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #64748b;
+        }
+        .location-highlight {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 2px;
+        }
+
+        /* LIST PART DI DALAM KARTU MEKANIK */
+        .part-items-box {
+            margin-top: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+        .part-items-title {
+            font-size: 0.82rem;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        .part-item-row {
+            padding: 8px 0;
+            border-bottom: 1px dashed #cbd5e1;
+            font-size: 0.86rem;
+        }
+        .part-item-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .part-qty-badge {
+            background: #e2e8f0;
+            color: #0f172a;
+            font-weight: bold;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            margin-left: 6px;
+        }
+
+        .img-grid {
+            margin-top: 12px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        @media (max-width: 600px) {
+            .img-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .img-item {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 6px;
+        }
+        .img-caption {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+        .img-item img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 6px;
+            display: block;
+        }
+        .no-results {
+            text-align: center;
+            color: #64748b;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+        }
+
+        /* 3. FORM INPUT VIEW */
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #475569;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #fff;
+        }
+
+        .photo-upload-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 600px) {
+            .photo-upload-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .photo-upload-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .preview-box {
+            margin-top: 10px;
+            display: none;
+        }
+        .preview-box img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        /* DAFTAR ITEM PART DINAMIS DI FORM */
+        .dynamic-parts-section {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+        .dynamic-parts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .dynamic-parts-header h4 {
+            font-size: 0.9rem;
+            color: #0f172a;
+        }
+        .btn-add-row {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-add-row:hover {
+            background: #1d4ed8;
+        }
+        .part-row-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .part-row-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .part-row-label {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #334155;
+        }
+        .btn-remove-row {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .part-row-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr 0.8fr;
+            gap: 8px;
+        }
+        @media (max-width: 600px) {
+            .part-row-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .part-row-grid input {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 0.86rem;
+        }
+
+        .btn-submit {
+            background: #0f172a;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .btn-submit:hover {
+            background: #1e293b;
+        }
+
+        /* MAP AREA VIEW */
+        .map-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+        }
+        .zone-box {
+            padding: 15px;
+            border: 2px dashed #94a3b8;
+            border-radius: 8px;
+            margin-top: 10px;
+            background: #f8fafc;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR HEADER -->
+    <div class="navbar">
+        <div class="navbar-brand">
+            <i class="fa-solid fa-truck-monster"></i> WORKSHOP MONITORING UT MLW
+        </div>
+        <div style="font-size:0.8rem; color:#cbd5e1;" id="liveClock"></div>
+    </div>
+
+    <div class="container">
+
+        <!-- ==============================================
+             PAGE 1: HOME LANDING PAGE / INTERACTIVE MENU
+        ================================================== -->
+        <div id="homeView" class="page-view active">
+            <div class="welcome-card">
+                <h2 id="greetingText">Selamat Pagi, Tim! 👋</h2>
+                <p>Silakan pilih menu di bawah ini untuk mencari lokasi sparepart atau mengupdate SPB Date.</p>
+            </div>
+
+            <!-- QUICK STATS -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <i class="fa-solid fa-clipboard-list" style="color: #2563eb;"></i>
+                    <div class="stat-number" id="statTotalWO">0</div>
+                    <div class="stat-label">Total WO Tercatat</div>
+                </div>
+                <div class="stat-box">
+                    <i class="fa-solid fa-file-circle-exclamation" style="color: #dc2626;"></i>
+                    <div class="stat-number" id="statPendingSJ">0</div>
+                    <div class="stat-label">SPB Pending</div>
+                </div>
+            </div>
+
+            <div class="menu-title">Menu Utama System</div>
+            <div class="menu-grid">
+                <div class="menu-card" onclick="switchPage('searchView')">
+                    <div class="menu-icon" style="background:#eff6ff; color:#2563eb;">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <div class="menu-info">
+                        <h3>Cari Sparepart & Order</h3>
+                        <p>Lihat lokasi rak, foto part, & SPB Date (Untuk Mekanik)</p>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="switchPage('inputView')">
+                    <div class="menu-icon" style="background:#fefce8; color:#ca8a04;">
+                        <i class="fa-solid fa-square-plus"></i>
+                    </div>
+                    <div class="menu-info">
+                        <h3>Input / Update Sparepart</h3>
+                        <p>Tambah banyak part, foto & lokasi barang baru</p>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="switchPage('mapView')">
+                    <div class="menu-icon" style="background:#f0fdf4; color:#16a34a;">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </div>
+                    <div class="menu-info">
+                        <h3>Denah Zona Staging</h3>
+                        <p>Panduan titik penempatan Rak Biru & Area Papan Tulis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             PAGE 2: PENCARIAN & KATALOG (VIEW MEKANIK)
+        ================================================== -->
+        <div id="searchView" class="page-view">
+            <div class="top-actions">
+                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
+                <button class="btn-refresh" onclick="renderParts()"><i class="fa-solid fa-rotate"></i> Sinkronkan Data</button>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="searchInput" onkeyup="filterSpareparts()" placeholder="🔍 Ketik No. Order (WO), PO Number, SPB Date, atau Nama Part...">
+            </div>
+
+            <div class="card-list" id="sparepartList"></div>
+            <div class="no-results" id="noResults">Data sparepart atau No. Order tidak ditemukan.</div>
+        </div>
+
+        <!-- ==============================================
+             PAGE 3: FORM INPUT DATA BARU (VIEW ADMIN)
+        ================================================== -->
+        <div id="inputView" class="page-view">
+            <div class="top-actions">
+                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
+            </div>
+
+            <div class="form-card">
+                <h3 style="margin-bottom: 15px;">Form Input Sparepart & SPB Date</h3>
+                <form id="addPartForm" onsubmit="handleAddPart(event)">
+                    <div class="form-group">
+                        <label>No. Work Order (WO)</label>
+                        <input type="text" id="inputWO" placeholder="Contoh: WO-2026-003" required>
+                    </div>
+                    <div class="form-group">
+                        <label>PO Number</label>
+                        <input type="text" id="inputPO" placeholder="Contoh: PMC PST/PJPN" required>
+                    </div>
+                    <div class="form-group">
+                        <label>SPB Date</label>
+                        <input type="date" id="inputSpbDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status SPB</label>
+                        <select id="inputStatusSJ">
+                            <option value="ready">Ready (Workshop)</option>
+                            <option value="pending">Pending (Masih di Admin/Warehouse)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>PIC</label>
+                        <input type="text" id="picAmbil" placeholder="Contoh: DAVAN/MEMET">
+                    </div>
+                    <div class="form-group">
+                        <label>Date take to Workshop</label>
+                        <input type="date" id="tanggalAmbilWorkshop">
+                    </div>
+
+                    <!-- DAFTAR SPAREPART BISA DITAMBAH KE BAWAH -->
+                    <div class="dynamic-parts-section">
+                        <div class="dynamic-parts-header">
+                            <h4><i class="fa-solid fa-list-check"></i> Daftar Sparepart & Qty</h4>
+                            <button type="button" class="btn-add-row" onclick="addPartRow()">
+                                <i class="fa-solid fa-plus"></i> Tambah Item Part
+                            </button>
+                        </div>
+
+                        <div id="partRowsContainer"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Lokasi Penyimpanan Aktual</label>
+                        <input type="text" id="inputLocation" placeholder="Contoh: RAK BIRU - TINGKAT 1 / ZONA C" required>
+                    </div>
+
+                    <!-- UPLOAD 2 FOTO -->
+                    <div class="photo-upload-grid">
+                        <div class="photo-upload-box">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><i class="fa-solid fa-camera"></i> Foto 1: Sparepart / Barang</label>
+                                <input type="file" id="inputPhoto1" accept="image/*" onchange="previewSelectedPhoto(event, 1)">
+                                <div class="preview-box" id="photoPreviewBox1">
+                                    <img id="photoPreviewImg1" src="" alt="Preview Foto 1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="photo-upload-box">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><i class="fa-solid fa-location-dot"></i> Foto 2: Lokasi / Area Rak</label>
+                                <input type="file" id="inputPhoto2" accept="image/*" onchange="previewSelectedPhoto(event, 2)">
+                                <div class="preview-box" id="photoPreviewBox2">
+                                    <img id="photoPreviewImg2" src="" alt="Preview Foto 2">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Simpan & Tambah ke Daftar</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             PAGE 4: DENAH ZONA STAGING
+        ================================================== -->
+        <div id="mapView" class="page-view">
+            <div class="top-actions">
+                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
+            </div>
+
+            <div class="map-card">
+                <h3>📍 Layout Area Staging Sparepart</h3>
+                <p style="font-size:0.85rem; color:#64748b; margin-top:5px;">Area Workshop Utama</p>
+
+                <div class="zone-box">
+                    <strong>[ ZONA A: RAK BIRU UTAMA ]</strong><br>
+                    <small>Tempat part ukuran sedang & box filter</small>
+                </div>
+
+                <div class="zone-box">
+                    <strong>[ ZONA B: AREA PAPAN TULIS ]</strong><br>
+                    <small>Staging barang fast-moving & persiapan unit harian</small>
+                </div>
+
+                <div class="zone-box">
+                    <strong>[ ZONA C: STAGING LANTAI (JALUR KUNING) ]</strong><br>
+                    <small>Khusus Pail/Jerigen Olin dan komponen besar</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // MASUKKAN URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT DI SINI
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVd6nWjJ8JlVkSVFdGwVV0zQPV5PJ506zN-G7FgAbhjWULcO9QsNcNoM1C-BL92QEj/exec";
+
+        let uploadedPhoto1Base64 = "";
+        let uploadedPhoto2Base64 = "";
+
+        function formatSpbDate(dateStr) {
+            if (!dateStr) return "-";
+            const parts = String(dateStr).split("T")[0].split("-");
+            if (parts.length === 3) {
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        function formatTanggalSaja(val) {
+            if (!val) return "-";
+            const str = String(val).trim();
+            const matchISO = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (matchISO) {
+                const d = new Date(Number(matchISO[1]), Number(matchISO[2]) - 1, Number(matchISO[3]));
+                return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+            }
+            const parsed = new Date(str);
+            if (!isNaN(parsed.getTime())) {
+                return parsed.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+            }
+            return str;
+        }
+
+        function addPartRow(prefill = { name: "", partNumber: "", qty: "" }) {
+            const container = document.getElementById("partRowsContainer");
+            const rowIndex = container.children.length + 1;
+            const rowDiv = document.createElement("div");
+            rowDiv.className = "part-row-card";
+
+            rowDiv.innerHTML = `
+                <div class="part-row-top">
+                    <span class="part-row-label">Item Part #${rowIndex}</span>
+                    <button type="button" class="btn-remove-row" onclick="removePartRow(this)" title="Hapus baris">
+                        <i class="fa-solid fa-trash"></i> Hapus
+                    </button>
+                </div>
+                <div class="part-row-grid">
+                    <input type="text" class="row-part-name" placeholder="Nama Part (cth: Filter Oli)" value="${escapeHtml(prefill.name)}" required>
+                    <input type="text" class="row-part-number" placeholder="Part Number (cth: 600-211-2110)" value="${escapeHtml(prefill.partNumber)}" required>
+                    <input type="text" class="row-part-qty" placeholder="Qty (cth: 2 Pcs)" value="${escapeHtml(prefill.qty)}" required>
+                </div>
+            `;
+
+            container.appendChild(rowDiv);
+            refreshRowLabels();
+        }
+
+        function removePartRow(btn) {
+            const container = document.getElementById("partRowsContainer");
+            if (container.children.length <= 1) {
+                alert("Minimal harus ada 1 item sparepart.");
+                return;
+            }
+            btn.closest(".part-row-card").remove();
+            refreshRowLabels();
+        }
+
+        function refreshRowLabels() {
+            const labels = document.querySelectorAll("#partRowsContainer .part-row-label");
+            labels.forEach((lbl, idx) => {
+                lbl.textContent = `Item Part #${idx + 1}`;
+            });
+        }
+
+        function resetPartRowsToDefault() {
+            const container = document.getElementById("partRowsContainer");
+            container.innerHTML = "";
+            addPartRow();
+        }
+
+        async function fetchPartsFromCloud() {
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === "PASTE_URL_WEB_APP_KAMU_DI_SINI") {
+                console.warn("APPS_SCRIPT_URL belum diisi.");
+                return [];
+            }
+            try {
+                const res = await fetch(APPS_SCRIPT_URL);
+                const json = await res.json();
+                if (json.status === "ok" && Array.isArray(json.data)) {
+                    return json.data;
+                }
+                return [];
+            } catch (err) {
+                console.error("Gagal mengambil data cloud:", err);
+                return [];
+            }
+        }
+
+        async function renderParts() {
+            const listContainer = document.getElementById("sparepartList");
+            const noResultsEl = document.getElementById("noResults");
+            noResultsEl.style.display = "none";
+            listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#fff;">⏳ Mengambil data dari cloud...</div>';
+
+            const parts = await fetchPartsFromCloud();
+            listContainer.innerHTML = "";
+
+            if (parts.length === 0) {
+                noResultsEl.style.display = "block";
+                noResultsEl.innerText = "Belum ada data sparepart di database terpusat.";
+                updateStats([]);
+                return;
+            }
+
+            parts.forEach(item => {
+                const isReady = item.sjStatus === "ready";
+                const badgeClass = isReady ? "sj-ready" : "sj-pending";
+                const badgeText = isReady
+                    ? `<i class="fa-solid fa-circle-check"></i> Part Ready`
+                    : `<i class="fa-solid fa-triangle-exclamation"></i> Pending WareHouse/Belum ready`;
+                const cardClass = isReady ? "card" : "card pending-card";
+
+                const partList = Array.isArray(item.items) ? item.items : [];
+                const itemsTextForSearch = partList
+                    .map(p => `${p.name} ${p.partNumber} ${p.qty}`)
+                    .join(" ");
+                const formattedDate = formatSpbDate(item.spbDate);
+                const picVal = item.picAmbil || item.PIC || "-";
+                const tglAmbilVal = item.tanggalAmbilWorkshop || item.Date || "";
+                const searchText = `${item.wo} ${item.poNumber} ${item.spbDate || ""} ${formattedDate} ${picVal} ${tglAmbilVal} ${itemsTextForSearch} ${item.location}`.toLowerCase();
+
+                const itemsHTML = partList.map((p, idx) => `
+                    <div class="part-item-row">
+                        <strong>${idx + 1}. ${escapeHtml(p.name)}</strong>
+                        <span class="part-qty-badge">Qty: ${escapeHtml(p.qty)}</span><br>
+                        <small style="color:#64748b;">Part No: ${escapeHtml(p.partNumber)}</small>
+                    </div>
+                `).join("");
+
+                const img1Src = item.photo1 || item.photo || "images/46358.jpg";
+                const img2Src = item.photo2 || item.photo1 || item.photo || "images/46358.jpg";
+
+                const cardHTML = `
+                    <div class="${cardClass}" data-search="${escapeHtml(searchText)}">
+                        <div class="card-header">
+                            <span class="po-badge"><i class="fa-solid fa-file-invoice"></i> PO: ${escapeHtml(item.poNumber)}</span>
+                            <span class="status-sj ${badgeClass}">${badgeText}</span>
+                        </div>
+                        <div class="info-row"><span class="info-label">No. Order (WO):</span> ${escapeHtml(item.wo)}</div>
+                        <div class="info-row"><span class="info-label">PO Number:</span> ${escapeHtml(item.poNumber)}</div>
+                        <div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formatTanggalSaja(item.spbDate || formattedDate))}</div>
+                        <div class="info-row"><span class="info-label">Lokasi Physical:</span> <span class="location-highlight">📍 ${escapeHtml(item.location)}</span></div>
+                        <div class="info-row"><span class="info-label">PIC:</span> ${escapeHtml(picVal)}</div>
+                        <div class="info-row"><span class="info-label">Date:</span> ${escapeHtml(tglAmbilVal ? formatTanggalSaja(tglAmbilVal) : "-")}</div>
+                        <div class="part-items-box">
+                            <div class="part-items-title">📦 List Sparepart (${partList.length} Item):</div>
+                            ${itemsHTML}
+                        </div>
+
+                        <div class="img-grid">
+                            <div class="img-item">
+                                <div class="img-caption">Foto 1: Sparepart / Barang</div>
+                                <img src="${img1Src}" alt="Foto 1 Sparepart" onerror="this.style.display='none'">
+                            </div>
+                            <div class="img-item">
+                                <div class="img-caption">Foto 2: Lokasi / Area Rak</div>
+                                <img src="${img2Src}" alt="Foto 2 Lokasi" onerror="this.style.display='none'">
+                            </div>
+                        </div>
+                    </div>
+                `;
+                listContainer.insertAdjacentHTML("beforeend", cardHTML);
+            });
+
+            updateStats(parts);
+            filterSpareparts();
+        }
+
+        function updateStats(parts) {
+            const uniqueWOs = new Set(
+                parts
+                    .map(order => (order.wo || "").trim().toUpperCase())
+                    .filter(Boolean)
+            );
+            const pendingCount = parts.filter(p => p.sjStatus === "pending").length;
+            document.getElementById("statTotalWO").innerText = uniqueWOs.size;
+            document.getElementById("statPendingSJ").innerText = pendingCount;
+        }
+
+        function previewSelectedPhoto(event, slot) {
+            const file = event.target.files[0];
+            const previewBox = document.getElementById(`photoPreviewBox${slot}`);
+            const previewImg = document.getElementById(`photoPreviewImg${slot}`);
+
+            if (!file) {
+                if (slot === 1) uploadedPhoto1Base64 = "";
+                if (slot === 2) uploadedPhoto2Base64 = "";
+                previewBox.style.display = "none";
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxWidth = 550;
+                    const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+                    const canvas = document.createElement("canvas");
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const compressedBase64 = canvas.toDataURL("image/jpeg", 0.45);
+                    if (slot === 1) uploadedPhoto1Base64 = compressedBase64;
+                    if (slot === 2) uploadedPhoto2Base64 = compressedBase64;
+
+                    previewImg.src = compressedBase64;
+                    previewBox.style.display = "block";
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function handleAddPart(event) {
+            event.preventDefault();
+
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === "PASTE_URL_WEB_APP_KAMU_DI_SINI") {
+                alert("URL Web App Apps Script belum diisi di kode HTML.");
+                return;
+            }
+
+            const submitBtn = document.querySelector(".btn-submit");
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan ke Cloud...';
+
+            const rowCards = document.querySelectorAll("#partRowsContainer .part-row-card");
+            const collectedItems = [];
+
+            rowCards.forEach(row => {
+                const name = row.querySelector(".row-part-name").value.trim();
+                const partNumber = row.querySelector(".row-part-number").value.trim();
+                const qty = row.querySelector(".row-part-qty").value.trim();
+                if (name || partNumber || qty) {
+                    collectedItems.push({ name, partNumber, qty });
+                }
+            });
+
+            if (collectedItems.length === 0) {
+                alert("Isi minimal 1 item sparepart.");
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan & Tambah ke Daftar';
+                return;
+            }
+
+            const payloadDasar = {
+                id: Date.now(),
+                wo: document.getElementById("inputWO").value.trim(),
+                poNumber: document.getElementById("inputPO").value.trim(),
+                spbDate: document.getElementById("inputSpbDate").value.trim(),
+                sjStatus: document.getElementById("inputStatusSJ").value,
+                items: collectedItems,
+                location: document.getElementById("inputLocation").value.trim(),
+                photo1: uploadedPhoto1Base64 || "",
+                photo2: uploadedPhoto2Base64 || ""
+            };
+            const newOrder = typeof ambilPayloadTambahan === "function"
+                ? ambilPayloadTambahan(payloadDasar)
+                : payloadDasar;
+
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(newOrder)
+                });
+
+                alert(`Berhasil menyimpan ${collectedItems.length} item part untuk order ${newOrder.wo} ke database cloud!`);
+
+                document.getElementById("addPartForm").reset();
+                if (elPicAmbil) elPicAmbil.value = "";
+                if (elTglAmbil) elTglAmbil.value = "";
+                if (elNote) elNote.value = "";
+                resetPartRowsToDefault();
+                uploadedPhoto1Base64 = "";
+                uploadedPhoto2Base64 = "";
+                document.getElementById("photoPreviewBox1").style.display = "none";
+                document.getElementById("photoPreviewBox2").style.display = "none";
+
+                switchPage("searchView");
+                renderParts();
+            } catch (err) {
+                alert("Gagal menyimpan data ke cloud: " + err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan & Tambah ke Daftar';
+            }
+        }
+
+        function filterSpareparts() {
+            const input = document.getElementById("searchInput").value.toLowerCase();
+            const cards = document.getElementsByClassName("card");
+            let visibleCount = 0;
+
+            for (let i = 0; i < cards.length; i++) {
+                const searchData = cards[i].getAttribute("data-search") || "";
+                if (searchData.includes(input)) {
+                    cards[i].style.display = "";
+                    visibleCount++;
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+
+            document.getElementById("noResults").style.display = visibleCount === 0 ? "block" : "none";
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = String(text ?? "");
+            return div.innerHTML;
+        }
+
+        function updateGreeting() {
+            const now = new Date();
+            const hours = now.getHours();
+            let greeting = "Selamat Pagi, Tim! 👋";
+
+            if (hours >= 11 && hours < 15) greeting = "Selamat Siang, Tim! 👋";
+            else if (hours >= 15 && hours < 18) greeting = "Selamat Sore, Tim! 👋";
+            else if (hours >= 18 || hours < 4) greeting = "Selamat Malam, Tim! 👋";
+
+            document.getElementById("greetingText").innerText = greeting;
+            document.getElementById("liveClock").innerText = now.toLocaleTimeString("id-ID");
+        }
+
+        function switchPage(pageId) {
+            const pages = document.querySelectorAll(".page-view");
+            pages.forEach(page => page.classList.remove("active"));
+            document.getElementById(pageId).classList.add("active");
+            window.scrollTo(0, 0);
+            if (pageId === "searchView" || pageId === "homeView") {
+                renderParts();
+            }
+        }
+
+        const elNote = document.getElementById("noteSparepart");
+        const elPicAmbil = document.getElementById("picAmbil");
+        const elTglAmbil = document.getElementById("tanggalAmbilWorkshop");
+
+        function siapkanFormTambahan(item = {}) {
+            if (elNote) elNote.value = item.note || "";
+            if (elPicAmbil) elPicAmbil.value = item.picAmbil || "";
+            if (elTglAmbil) elTglAmbil.value = item.tanggalAmbilWorkshop || "";
+        }
+
+        function ambilPayloadTambahan(dataDasar = {}) {
+            return {
+                ...dataDasar,
+                note: elNote ? elNote.value.trim() : "",
+                picAmbil: elPicAmbil ? elPicAmbil.value.trim() : "",
+                tanggalAmbilWorkshop: elTglAmbil ? elTglAmbil.value : ""
+            };
+        }
+
+        setInterval(updateGreeting, 1000);
+        updateGreeting();
+        resetPartRowsToDefault();
+        renderParts();
+    </script>
+</body>
+</html>

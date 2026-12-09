@@ -574,7 +574,7 @@
                     </div>
                     <div class="menu-info">
                         <h3>Input / Update Sparepart</h3>
-                        <p>Tambah banyak part sekaligus, 2 foto & lokasi barang baru</p>
+                        <p>Tambah banyak part, foto & lokasi barang baru</p>
                     </div>
                 </div>
 
@@ -637,15 +637,13 @@
                             <option value="pending">Pending (Masih di Admin/Warehouse)</option>
                         </select>
                     </div>
-
-		      <div class="field-group">
-				<label for="picAmbil">PIC yang Mengambil Sparepart</label>
-				<input type="text" id="picAmbil" name="picAmbil" placeholder="Nama PIC / Mekanik workshop">
+		    <div class="form-group">
+                        <label>PIC</label>
+                        <input type="text" id="PICAMBIL" placeholder="Contoh:DAVAN/MEMET" required>
 			</div>
-			
-			<div class="field-group">
-				<label for="tanggalAmbilWorkshop">Tanggal Diambil ke Workshop</label>
-				<input type="date" id="tanggalAmbilWorkshop" name="tanggalAmbilWorkshop">
+		    <div class="form-group">
+                        <label>Date take to Workshop</label>
+                        <input type="date" id="inputDate" required>			
 			</div>
 
                     <!-- DAFTAR SPAREPART BISA DITAMBAH KE BAWAH -->
@@ -887,10 +885,8 @@
       			<div class="info-row"><span class="info-label">PO Number:</span> ${escapeHtml(item.poNumber)}</div>
     			<div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formatTanggalSaja(item.spbDate || formattedDate))}</div>
 			<div class="info-row"><span class="info-label">Lokasi Physical:</span> <span class="location-highlight">📍 ${escapeHtml(item.location)}</span></div>
-     			${item.picAmbil ? `<div class="info-row"><span class="info-label">PIC Pengambil:</span> ${escapeHtml(item.picAmbil)}</div>` : ""}
-     			${item.tanggalAmbilWorkshop ? `<div class="info-row"><span class="info-label">Tanggal Ambil Workshop:</span> ${escapeHtml(formatTanggalSaja(item.tanggalAmbilWorkshop))}</div>` : ""}
-     			${item.note ? `<div class="info-row"><span class="info-label">Note:</span> ${escapeHtml(item.note)}</div>` : ""}
-
+			<div class="info-row"><span class="info-label">PIC:</span> ${escapeHtml(item.PIC)}</div>
+			<div class="info-row"><span class="info-label">Date:</span> ${escapeHtml(formatTanggalSaja(item.Date || formattedDate))}</div>
      			<div class="part-items-box">
                             <div class="part-items-title">📦 List Sparepart (${partList.length} Item):</div>
                             ${itemsHTML}

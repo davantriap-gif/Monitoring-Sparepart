@@ -677,6 +677,36 @@
                             </div>
                         </div>
                     </div>
+		     <!-- Blok Tambahan: Status Ready (muncul saat item masih Pending), Note, PIC Ambil, dan Tanggal Ambil -->
+<div id="blok-tambahan-sparepart" class="tambahan-form">
+  <div id="wrapper-list-ready" class="field-group" style="display: none;">
+    <label for="statusReady">Status Kesiapan Barang</label>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <select id="statusReady" name="statusReady">
+        <option value="Pending">Pending</option>
+        <option value="Ready">Ready (Siap Diambil)</option>
+      </select>
+      <button type="button" id="btnListReady" class="btn-ready">
+        List Ready
+      </button>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <label for="noteSparepart">Note / Catatan</label>
+    <textarea id="noteSparepart" name="noteSparepart" rows="2" placeholder="Contoh: Barang sudah cek fisik, rak B2..."></textarea>
+  </div>
+
+  <div class="field-group">
+    <label for="picAmbil">PIC yang Mengambil Sparepart</label>
+    <input type="text" id="picAmbil" name="picAmbil" placeholder="Nama PIC / Mekanik workshop">
+  </div>
+
+  <div class="field-group">
+    <label for="tanggalAmbilWorkshop">Tanggal Diambil ke Workshop</label>
+    <input type="date" id="tanggalAmbilWorkshop" name="tanggalAmbilWorkshop">
+  </div>
+</div>
 
                     <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Simpan & Tambah ke Daftar</button>
                 </form>
@@ -1036,6 +1066,54 @@ function previewSelectedPhoto(event, slot) {
                 renderParts();
             }
         }
+	
+	const elWrapperReady = document.getElementById("wrapper-list-ready");
+const elStatusReady = document.getElementById("statusReady");
+const elBtnListReady = document.getElementById("btnListReady");
+const elNote = document.getElementById("noteSparepart");
+const elPicAmbil = document.getElementById("picAmbil");
+const elTglAmbil = document.getElementById("tanggalAmbilWorkshop");
+
+function siapkanFormTambahan(item = {}) {
+  const statusSaatIni = (item.status || "Pending").trim();
+
+  if (statusSaatIni.toLowerCase() === "pending") {
+    elWrapperReady.style.display = "block";
+    elStatusReady.value = "Pending";
+  } else {
+    elWrapperReady.style.display = "none";
+    elStatusReady.value = item.status || "Ready";
+  }
+
+  elNote.value = item.note || "";
+  elPicAmbil.value = item.picAmbil || "";
+  elTglAmbil.value = item.tanggalAmbilWorkshop || "";
+}
+
+if (elBtnListReady) {
+  elBtnListReady.addEventListener("click", () => {
+    elStatusReady.value = "Ready";
+    if (!elTglAmbil.value) {
+      const hariIni = new Date().toISOString().split("T")[0];
+      elTglAmbil.value = hariIni;
+    }
+    if (!elNote.value.trim()) {
+      elNote.value = "Dilist ready untuk diambil ke workshop";
+    }
+  });
+}
+
+function ambilPayloadTambahan(dataDasar = {}) {
+  return {
+    ...dataDasar,
+    status: elWrapperReady && elWrapperReady.style.display !== "none"
+      ? elStatusReady.value
+      : (dataDasar.status || "Ready"),
+    note: elNote ? elNote.value.trim() : "",
+    picAmbil: elPicAmbil ? elPicAmbil.value.trim() : "",
+    tanggalAmbilWorkshop: elTglAmbil ? elTglAmbil.value : ""
+  };
+}
 
         setInterval(updateGreeting, 1000);
         updateGreeting();

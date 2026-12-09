@@ -638,6 +638,16 @@
                         </select>
                     </div>
 
+		      <div class="field-group">
+				<label for="picAmbil">PIC yang Mengambil Sparepart</label>
+				<input type="text" id="picAmbil" name="picAmbil" placeholder="Nama PIC / Mekanik workshop">
+			</div>
+			
+			<div class="field-group">
+				<label for="tanggalAmbilWorkshop">Tanggal Diambil ke Workshop</label>
+				<input type="date" id="tanggalAmbilWorkshop" name="tanggalAmbilWorkshop">
+			</div>
+
                     <!-- DAFTAR SPAREPART BISA DITAMBAH KE BAWAH -->
                     <div class="dynamic-parts-section">
                         <div class="dynamic-parts-header">
@@ -677,7 +687,7 @@
                             </div>
                         </div>
                     </div>
-		     <!-- Blok Tambahan: Status Ready (muncul saat item masih Pending), Note, PIC Ambil, dan Tanggal Ambil -->
+		     <!-- Blok Tambahan: Status Ready (muncul saat item masih Pending), PIC Ambil, dan Tanggal Ambil -->
 <div id="blok-tambahan-sparepart" class="tambahan-form">
   <div id="wrapper-list-ready" class="field-group" style="display: none;">
     <label for="statusReady">Status Kesiapan Barang</label>
@@ -692,21 +702,6 @@
     </div>
   </div>
 
-  <div class="field-group">
-    <label for="noteSparepart">Note / Catatan</label>
-    <textarea id="noteSparepart" name="noteSparepart" rows="2" placeholder="Contoh: Barang sudah cek fisik, rak B2..."></textarea>
-  </div>
-
-  <div class="field-group">
-    <label for="picAmbil">PIC yang Mengambil Sparepart</label>
-    <input type="text" id="picAmbil" name="picAmbil" placeholder="Nama PIC / Mekanik workshop">
-  </div>
-
-  <div class="field-group">
-    <label for="tanggalAmbilWorkshop">Tanggal Diambil ke Workshop</label>
-    <input type="date" id="tanggalAmbilWorkshop" name="tanggalAmbilWorkshop">
-  </div>
-</div>
 
                     <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Simpan & Tambah ke Daftar</button>
                 </form>
@@ -874,11 +869,14 @@
                             <span class="status-sj ${badgeClass}">${badgeText}</span>
                         </div>
                         <div class="info-row"><span class="info-label">No. Order (WO):</span> ${escapeHtml(item.wo)}</div>
-                        <div class="info-row"><span class="info-label">PO Number:</span> ${escapeHtml(item.poNumber)}</div>
-                        <div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formattedDate)}</div>
-                        <div class="info-row"><span class="info-label">Lokasi Physical:</span> <span class="location-highlight">📍 ${escapeHtml(item.location)}</span></div>
+      			<div class="info-row"><span class="info-label">PO Number:</span> ${escapeHtml(item.poNumber)}</div>
+    			<div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formatTanggalSaja(item.spbDate || formattedDate))}</div>
+			<div class="info-row"><span class="info-label">Lokasi Physical:</span> <span class="location-highlight">📍 ${escapeHtml(item.location)}</span></div>
+     			${item.picAmbil ? `<div class="info-row"><span class="info-label">PIC Pengambil:</span> ${escapeHtml(item.picAmbil)}</div>` : ""}
+     			${item.tanggalAmbilWorkshop ? `<div class="info-row"><span class="info-label">Tanggal Ambil Workshop:</span> ${escapeHtml(formatTanggalSaja(item.tanggalAmbilWorkshop))}</div>` : ""}
+     			${item.note ? `<div class="info-row"><span class="info-label">Note:</span> ${escapeHtml(item.note)}</div>` : ""}
 
-                        <div class="part-items-box">
+     			<div class="part-items-box">
                             <div class="part-items-title">📦 List Sparepart (${partList.length} Item):</div>
                             ${itemsHTML}
                         </div>

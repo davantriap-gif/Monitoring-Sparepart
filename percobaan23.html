@@ -312,10 +312,10 @@
         }
 
         .img-grid {
-            margin-top: 12px;
+            margin-top: 14px;
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
+            gap: 12px;
         }
         @media (max-width: 600px) {
             .img-grid {
@@ -325,21 +325,36 @@
         .img-item {
             background: #f8fafc;
             border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 6px;
+            border-radius: 10px;
+            padding: 8px;
         }
         .img-caption {
-            font-size: 0.75rem;
+            font-size: 0.78rem;
             font-weight: bold;
             color: #475569;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .img-caption span {
+            font-size: 0.7rem;
+            font-weight: normal;
+            color: #64748b;
         }
         .img-item img {
             width: 100%;
-            height: 180px;
-            object-fit: cover;
-            border-radius: 6px;
+            height: 280px;
+            object-fit: contain;
+            background: #f1f5f9;
+            border-radius: 7px;
             display: block;
+            cursor: zoom-in;
+        }
+        @media (max-width: 600px) {
+            .img-item img {
+                height: 220px;
+            }
         }
         .no-results {
             text-align: center;
@@ -348,6 +363,57 @@
             padding: 20px;
             border-radius: 12px;
             display: none;
+        }
+
+        /* LIGHTBOX MODAL ZOOM FOTO */
+        .lightbox-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.88);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .lightbox-modal.active {
+            display: flex;
+        }
+        .lightbox-content {
+            position: relative;
+            max-width: 900px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+        }
+        .lightbox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #0f172a;
+        }
+        .lightbox-close {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .lightbox-content img {
+            width: 100%;
+            max-height: 78vh;
+            object-fit: contain;
+            background: #f1f5f9;
+            border-radius: 8px;
+            display: block;
         }
 
         /* 3. FORM INPUT VIEW */
@@ -400,8 +466,9 @@
         }
         .preview-box img {
             width: 100%;
-            height: 150px;
-            object-fit: cover;
+            height: 200px;
+            object-fit: contain;
+            background: #f1f5f9;
             border-radius: 8px;
             border: 1px solid #cbd5e1;
         }
@@ -722,12 +789,37 @@
 
     </div>
 
+    <!-- LIGHTBOX PREVIEW FOTO -->
+    <div id="lightboxModal" class="lightbox-modal" onclick="closeLightbox(event)">
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <div class="lightbox-header">
+                <span id="lightboxTitle">Preview Foto</span>
+                <button type="button" class="lightbox-close" onclick="closeLightbox()">
+                    <i class="fa-solid fa-xmark"></i> Tutup
+                </button>
+            </div>
+            <img id="lightboxImg" src="" alt="Zoom Foto">
+        </div>
+    </div>
+
     <script>
         // MASUKKAN URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT DI SINI
         const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVd6nWjJ8JlVkSVFdGwVV0zQPV5PJ506zN-G7FgAbhjWULcO9QsNcNoM1C-BL92QEj/exec";
 
         let uploadedPhoto1Base64 = "";
         let uploadedPhoto2Base64 = "";
+
+        function openLightbox(src, title) {
+            if (!src) return;
+            document.getElementById("lightboxTitle").innerText = title || "Preview Foto";
+            document.getElementById("lightboxImg").src = src;
+            document.getElementById("lightboxModal").classList.add("active");
+        }
+
+        function closeLightbox() {
+            document.getElementById("lightboxModal").classList.remove("active");
+            document.getElementById("lightboxImg").src = "";
+        }
 
         function formatSpbDate(dateStr) {
             if (!dateStr) return "-";
@@ -861,6 +953,8 @@
 
                 const img1Src = item.photo1 || item.photo || "images/46358.jpg";
                 const img2Src = item.photo2 || item.photo1 || item.photo || "images/46358.jpg";
+                const caption1 = `Foto 1: Sparepart / Barang — ${item.wo || ""}`;
+                const caption2 = `Foto 2: Lokasi / Area Rak — ${item.wo || ""}`;
 
                 const cardHTML = `
                     <div class="${cardClass}" data-search="${escapeHtml(searchText)}">
@@ -881,12 +975,12 @@
 
                         <div class="img-grid">
                             <div class="img-item">
-                                <div class="img-caption">Foto 1: Sparepart / Barang</div>
-                                <img src="${img1Src}" alt="Foto 1 Sparepart" onerror="this.style.display='none'">
+                                <div class="img-caption">Foto 1: Sparepart / Barang <span>Klik untuk perbesar</span></div>
+                                <img src="${img1Src}" alt="Foto 1 Sparepart" onclick="openLightbox(this.src, '${escapeHtml(caption1)}')" onerror="this.style.display='none'">
                             </div>
                             <div class="img-item">
-                                <div class="img-caption">Foto 2: Lokasi / Area Rak</div>
-                                <img src="${img2Src}" alt="Foto 2 Lokasi" onerror="this.style.display='none'">
+                                <div class="img-caption">Foto 2: Lokasi / Area Rak <span>Klik untuk perbesar</span></div>
+                                <img src="${img2Src}" alt="Foto 2 Lokasi" onclick="openLightbox(this.src, '${escapeHtml(caption2)}')" onerror="this.style.display='none'">
                             </div>
                         </div>
                     </div>

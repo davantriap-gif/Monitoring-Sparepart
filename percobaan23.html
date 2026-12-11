@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Workshop Sparepart Monitoring System</title>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -951,8 +952,8 @@
                     </div>
                 `).join("");
 
-                const img1Src = item.photo1 || item.photo || "images/46358.jpg";
-                const img2Src = item.photo2 || item.photo1 || item.photo || "images/46358.jpg";
+                const img1Src = item.photo1 || item.photo || "images/foto-ut.jpg";
+                const img2Src = item.photo2 || item.photo1 || item.photo || "images/foto-ut.jpg";
                 const caption1 = `Foto 1: Sparepart / Barang — ${item.wo || ""}`;
                 const caption2 = `Foto 2: Lokasi / Area Rak — ${item.wo || ""}`;
 
@@ -967,7 +968,7 @@
                         <div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formatTanggalSaja(item.spbDate || formattedDate))}</div>
                         <div class="info-row"><span class="info-label">Lokasi Physical:</span> <span class="location-highlight">📍 ${escapeHtml(item.location)}</span></div>
                         <div class="info-row"><span class="info-label">PIC:</span> ${escapeHtml(picVal)}</div>
-                        <div class="info-row"><span class="info-label">Date take:</span> ${escapeHtml(tglAmbilVal ? formatTanggalSaja(tglAmbilVal) : "-")}</div>
+                        <div class="info-row"><span class="info-label">Date:</span> ${escapeHtml(tglAmbilVal ? formatTanggalSaja(tglAmbilVal) : "-")}</div>
                         <div class="part-items-box">
                             <div class="part-items-title">📦 List Sparepart (${partList.length} Item):</div>
                             ${itemsHTML}
@@ -976,11 +977,11 @@
                         <div class="img-grid">
                             <div class="img-item">
                                 <div class="img-caption">Foto 1: Sparepart / Barang <span>Klik untuk perbesar</span></div>
-                                <img src="${img1Src}" alt="Foto 1 Sparepart" onclick="openLightbox(this.src, '${escapeHtml(caption1)}')" onerror="this.style.display='none'">
+                                <img src="${img1Src}" alt="Foto 1 Sparepart" onclick="openLightbox(this.src, '${escapeHtml(caption1)}')" onerror="this.closest('.img-item').style.display='none'">
                             </div>
                             <div class="img-item">
                                 <div class="img-caption">Foto 2: Lokasi / Area Rak <span>Klik untuk perbesar</span></div>
-                                <img src="${img2Src}" alt="Foto 2 Lokasi" onclick="openLightbox(this.src, '${escapeHtml(caption2)}')" onerror="this.style.display='none'">
+                                <img src="${img2Src}" alt="Foto 2 Lokasi" onclick="openLightbox(this.src, '${escapeHtml(caption2)}')" onerror="this.closest('.img-item').style.display='none'">
                             </div>
                         </div>
                     </div>

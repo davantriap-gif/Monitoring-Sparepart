@@ -852,8 +852,14 @@
         let masterWoMap = {};
         let currentChecklistItems = [];
 
+        function isValidImageSrc(val) {
+            if (!val || typeof val !== "string") return false;
+            const s = val.trim();
+            return s.startsWith("data:image/") || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("images/");
+        }
+
         function openLightbox(src, title) {
-            if (!src) return;
+            if (!isValidImageSrc(src)) return;
             document.getElementById("lightboxTitle").innerText = title || "Preview Foto";
             document.getElementById("lightboxImg").src = src;
             document.getElementById("lightboxModal").classList.add("active");
@@ -1019,6 +1025,20 @@
             }
         }
 
+        function updateStats(parts) {
+            const uniqueWOs = new Set(
+                parts
+                    .map(order => String(order.wo || "").trim().toUpperCase())
+                    .filter(Boolean)
+            );
+            const pendingCount = parts.filter(
+                p => String(p.sjStatus || "").trim().toLowerCase() === "pending"
+            ).length;
+
+            document.getElementById("statTotalWO").innerText = uniqueWOs.size;
+            document.getElementById("statPendingSJ").innerText = pendingCount;
+        }
+
         async function renderParts() {
             const listContainer = document.getElementById("sparepartList");
             const noResultsEl = document.getElementById("noResults");
@@ -1036,7 +1056,8 @@
             }
 
             parts.forEach(item => {
-                const isReady = item.sjStatus === "ready";
+                const statusLower = String(item.sjStatus || "").trim().toLowerCase();
+                const isReady = statusLower === "ready";
                 const badgeClass = isReady ? "sj-ready" : "sj-pending";
                 const badgeText = isReady
                     ? `<i class="fa-solid fa-circle-check"></i> Part Ready`
@@ -1045,53 +1066,64 @@
 
                 const partList = Array.isArray(item.items) ? item.items : [];
                 const itemsTextForSearch = partList
-                    .map(p => `${p.name} ${p.partNumber} ${p.qty}`)
+                    .map(p => `${p.name || ""} ${p.partNumber || ""} ${p.qty || ""}`)
                     .join(" ");
                 const formattedDate = formatSpbDate(item.spbDate);
                 const picVal = item.picAmbil || item.PIC || "-";
                 const tglAmbilVal = item.tanggalAmbilWorkshop || item.Date || "";
-                const searchText = `${item.wo} ${item.poNumber} ${item.spbDate || ""} ${formattedDate} ${picVal} ${tglAmbilVal} ${itemsTextForSearch} ${item.location}`.toLowerCase();
+                const searchText = `${item.wo || ""} ${item.poNumber || ""} ${item.spbDate || ""} ${formattedDate} ${picVal} ${tglAmbilVal} ${itemsTextForSearch} ${item.location || ""}`.toLowerCase();
 
-                const itemsHTML = partList.map((p, idx) => `
-                    <div class="part-item-row">
-                        <strong>${idx + 1}. ${escapeHtml(p.name)}</strong>
-                        <span class="part-qty-badge">Qty: ${escapeHtml(p.qty)}</span><br>
-                        <small style="color:#64748b;">Part No: ${escapeHtml(p.partNumber)}</small>
-                    </div>
-                `).join("");
+                const itemsHTML = partList.length > 0
+                    ? partList.map((p, idx) => `
+                        <div class="part-item-row">
+                            <strong>${idx + 1}. ${escapeHtml(p.name || "-")}</strong>
+                            <span class="part-qty-badge">Qty: ${escapeHtml(p.qty || "-")}</span><br>
+                            <small style="color:#64748b;">Part No: ${escapeHtml(p.partNumber || "-")}</small>
+                        </div>
+                    `).join("")
+                    : `<div class="part-item-row" style="color:#64748b;">Belum ada rincian item part.</div>`;
 
-                const img1Src = item.photo1 || item.photo || "images/foto-ut.jpg";
-                const img2Src = item.photo2 || item.photo1 || item.photo || "images/foto-ut.jpg";
+                const rawImg1 = item.photo1 || item.photo || "";
+                const rawImg2 = item.photo2 || "";
+                const hasImg1 = isValidImageSrc(rawImg1);
+                const hasImg2 = isValidImageSrc(rawImg2);
                 const caption1 = `Foto 1: Sparepart / Barang — ${item.wo || ""}`;
                 const caption2 = `Foto 2: Lokasi / Area Rak — ${item.wo || ""}`;
+
+                const imgGridHTML = (hasImg1 || hasImg2) ? `
+                    <div class="img-grid">
+                        ${hasImg1 ? `
+                            <div class="img-item">
+                                <div class="img-caption">Foto 1: Sparepart / Barang <span>Klik untuk perbesar</span></div>
+                                <img src="${escapeHtml(rawImg1)}" alt="Foto 1 Sparepart" onclick="openLightbox(this.src, '${escapeHtml(caption1)}')" onerror="this.closest('.img-item').style.display='none'">
+                            </div>
+                        ` : ""}
+                        ${hasImg2 ? `
+                            <div class="img-item">
+                                <div class="img-caption">Foto 2: Lokasi / Area Rak <span>Klik untuk perbesar</span></div>
+                                <img src="${escapeHtml(rawImg2)}" alt="Foto 2 Lokasi" onclick="openLightbox(this.src, '${escapeHtml(caption2)}')" onerror="this.closest('.img-item').style.display='none'">
+                            </div>
+                        ` : ""}
+                    </div>
+                ` : "";
 
                 const cardHTML = `
                     <div class="${cardClass}" data-search="${escapeHtml(searchText)}">
                         <div class="card-header">
-                            <span class="po-badge"><i class="fa-solid fa-file-invoice"></i> PO: ${escapeHtml(item.poNumber)}</span>
+                            <span class="po-badge"><i class="fa-solid fa-file-invoice"></i> PO: ${escapeHtml(item.poNumber || "-")}</span>
                             <span class="status-sj ${badgeClass}">${badgeText}</span>
                         </div>
-                        <div class="info-row"><span class="info-label">No. Order (WO):</span> ${escapeHtml(item.wo)}</div>
-                        <div class="info-row"><span class="info-label">PO Number:</span> ${escapeHtml(item.poNumber)}</div>
+                        <div class="info-row"><span class="info-label">No. Order (WO):</span> ${escapeHtml(item.wo || "-")}</div>
+                        <div class="info-row"><span class="info-label">PO Number:</span> ${escapeHtml(item.poNumber || "-")}</div>
                         <div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formatTanggalSaja(item.spbDate || formattedDate))}</div>
-                        <div class="info-row"><span class="info-label">Lokasi Physical:</span> <span class="location-highlight">📍 ${escapeHtml(item.location)}</span></div>
+                        <div class="info-row"><span class="info-label">Lokasi Physical:</span> <span class="location-highlight">📍 ${escapeHtml(item.location || "-")}</span></div>
                         <div class="info-row"><span class="info-label">PIC:</span> ${escapeHtml(picVal)}</div>
                         <div class="info-row"><span class="info-label">Date:</span> ${escapeHtml(tglAmbilVal ? formatTanggalSaja(tglAmbilVal) : "-")}</div>
                         <div class="part-items-box">
                             <div class="part-items-title">📦 List Sparepart (${partList.length} Item):</div>
                             ${itemsHTML}
                         </div>
-
-                        <div class="img-grid">
-                            <div class="img-item">
-                                <div class="img-caption">Foto 1: Sparepart / Barang <span>Klik untuk perbesar</span></div>
-                                <img src="${img1Src}" alt="Foto 1 Sparepart" onclick="openLightbox(this.src, '${escapeHtml(caption1)}')" onerror="this.closest('.img-item').style.display='none'">
-                            </div>
-                            <div class="img-item">
-                                <div class="img-caption">Foto 2: Lokasi / Area Rak <span>Klik untuk perbesar</span></div>
-                                <img src="${img2Src}" alt="Foto 2 Lokasi" onclick="openLightbox(this.src, '${escapeHtml(caption2)}')" onerror="this.closest('.img-item').style.display='none'">
-                            </div>
-                        </div>
+                        ${imgGridHTML}
                     </div>
                 `;
                 listContainer.insertAdjacentHTML("beforeend", cardHTML);
@@ -1099,17 +1131,6 @@
 
             updateStats(parts);
             filterSpareparts();
-        }
-
-        function updateStats(parts) {
-            const uniqueWOs = new Set(
-                parts
-                    .map(order => (order.wo || "").trim().toUpperCase())
-                    .filter(Boolean)
-            );
-            const pendingCount = parts.filter(p => p.sjStatus === "pending").length;
-            document.getElementById("statTotalWO").innerText = uniqueWOs.size;
-            document.getElementById("statPendingSJ").innerText = pendingCount;
         }
 
         function previewSelectedPhoto(event, slot) {

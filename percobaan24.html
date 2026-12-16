@@ -1026,16 +1026,14 @@
         }
 
         function updateStats(parts) {
-            const uniqueWOs = new Set(
-                parts
-                    .map(order => String(order.wo || "").trim().toUpperCase())
-                    .filter(Boolean)
-            );
+            const totalBaris = parts.filter(
+                order => String(order.wo || "").trim() !== ""
+            ).length;
             const pendingCount = parts.filter(
                 p => String(p.sjStatus || "").trim().toLowerCase() === "pending"
             ).length;
 
-            document.getElementById("statTotalWO").innerText = uniqueWOs.size;
+            document.getElementById("statTotalWO").innerText = totalBaris;
             document.getElementById("statPendingSJ").innerText = pendingCount;
         }
 

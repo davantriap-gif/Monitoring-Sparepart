@@ -742,6 +742,7 @@
                 <select id="filterTypeTransaksi" onchange="filterSpareparts()">
                     <option value="">Semua Type Transaksi</option>
                     <option value="Warranty">Warranty</option>
+                    <option value="Transaksi">Transaksi</option>
                 </select>
             </div>
 
@@ -771,8 +772,7 @@
                         <select id="inputTypeTransaksi">
                             <option value="">-- Pilih Type Transaksi --</option>
                             <option value="Warranty">Warranty</option>
-                            <option value="Reguler">Reguler</option>
-                            <option value="Non-Warranty">Non-Warranty</option>
+                            <option value="Transaksi">Transaksi</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -956,35 +956,23 @@
             });
         }
 
-        function populateTypeTransaksiDropdowns(parts = []) {
-            const uniqueTypes = new Set(["Warranty", "Reguler", "Non-Warranty"]);
-            parts.forEach(p => {
-                const t = String(p.typeTransaksi || "").trim();
-                if (t) uniqueTypes.add(t);
-            });
-            Object.values(masterWoMap).forEach(arr => {
-                if (Array.isArray(arr)) {
-                    arr.forEach(item => {
-                        const t = String(item.typeTransaksi || "").trim();
-                        if (t) uniqueTypes.add(t);
-                    });
-                }
-            });
+        function populateTypeTransaksiDropdowns() {
+            const fixedTypes = ["Warranty", "Transaksi"];
 
             const filterEl = document.getElementById("filterTypeTransaksi");
             if (filterEl) {
                 const prev = filterEl.value;
                 filterEl.innerHTML = '<option value="">Semua Type Transaksi</option>' +
-                    Array.from(uniqueTypes).sort().map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
-                filterEl.value = prev;
+                    fixedTypes.map(t => `<option value="${t}">${t}</option>`).join("");
+                filterEl.value = fixedTypes.includes(prev) ? prev : "";
             }
 
             const inputEl = document.getElementById("inputTypeTransaksi");
             if (inputEl) {
                 const prev = inputEl.value;
                 inputEl.innerHTML = '<option value="">-- Pilih Type Transaksi --</option>' +
-                    Array.from(uniqueTypes).sort().map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
-                inputEl.value = prev;
+                    fixedTypes.map(t => `<option value="${t}">${t}</option>`).join("");
+                inputEl.value = fixedTypes.includes(prev) ? prev : "";
             }
         }
 
@@ -1009,16 +997,13 @@
                     checked: true
                 }));
 
-                const firstType = String(matchedParts[0].typeTransaksi || "").trim();
-                if (typeSelect && firstType) {
-                    const exists = Array.from(typeSelect.options).some(o => o.value === firstType);
-                    if (!exists) {
-                        const opt = document.createElement("option");
-                        opt.value = firstType;
-                        opt.textContent = firstType;
-                        typeSelect.appendChild(opt);
+                const firstType = String(matchedParts[0].typeTransaksi || "").trim().toLowerCase();
+                if (typeSelect) {
+                    if (firstType === "warranty") {
+                        typeSelect.value = "Warranty";
+                    } else if (firstType === "transaksi") {
+                        typeSelect.value = "Transaksi";
                     }
-                    typeSelect.value = firstType;
                 }
 
                 statusEl.innerHTML = `✅ Ditemukan <strong>${matchedParts.length} item</strong> sparepart untuk <strong>${escapeHtml(woInput)}</strong>. Silakan ceklis item yang sesuai.`;
@@ -1142,7 +1127,7 @@
             listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#fff;">⏳ Mengambil data dari cloud...</div>';
 
             const parts = await fetchPartsFromCloud();
-            populateTypeTransaksiDropdowns(parts);
+            populateTypeTransaksiDropdowns();
             listContainer.innerHTML = "";
 
             if (parts.length === 0) {
@@ -1420,6 +1405,7 @@
 
         setInterval(updateGreeting, 1000);
         updateGreeting();
+        populateTypeTransaksiDropdowns();
         renderChecklistUI();
         renderParts();
     </script>

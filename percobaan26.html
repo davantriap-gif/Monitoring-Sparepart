@@ -14,7 +14,7 @@
             padding: 0;
         }
         body {
-            background-image: linear-gradient(rgba(15, 23, 42, 0.58), rgba(15, 23, 42, 0.68)), url("bg-ut2.jpeg");
+            background-image: linear-gradient(rgba(15, 23, 42, 0.58), rgba(15, 23, 42, 0.68)), url("bg-ut.jpeg");
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -203,18 +203,28 @@
         }
 
         /* 2. CATALOG VIEW */
-        .search-box input {
+        .search-filter-bar {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        @media (max-width: 600px) {
+            .search-filter-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+        .search-box input, .search-box select {
             width: 100%;
             padding: 14px;
             font-size: 0.95rem;
             border: 2px solid #cbd5e1;
             border-radius: 10px;
             outline: none;
-            margin-bottom: 15px;
             background: rgba(255, 255, 255, 0.95);
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
-        .search-box input:focus {
+        .search-box input:focus, .search-box select:focus {
             border-color: #ffcc00;
             background: #ffffff;
         }
@@ -667,7 +677,7 @@
         <div id="homeView" class="page-view active">
             <div class="welcome-card">
                 <h2 id="greetingText">Selamat Pagi, Tim! 👋</h2>
-                <p>Silakan pilih menu di bawah ini untuk mencari lokasi sparepart atau mengupdate WO.</p>
+                <p>Silakan pilih menu di bawah ini untuk mencari lokasi sparepart atau mengupdate SPB Date.</p>
             </div>
 
             <!-- QUICK STATS -->
@@ -727,8 +737,12 @@
                 <button class="btn-refresh" onclick="renderParts()"><i class="fa-solid fa-rotate"></i> Sinkronkan Data</button>
             </div>
 
-            <div class="search-box">
+            <div class="search-box search-filter-bar">
                 <input type="text" id="searchInput" onkeyup="filterSpareparts()" placeholder="🔍 Ketik No. Order (WO), PO Number, SPB Date, atau Nama Part...">
+                <select id="filterTypeTransaksi" onchange="filterSpareparts()">
+                    <option value="">Semua Type Transaksi</option>
+                    <option value="Warranty">Warranty</option>
+                </select>
             </div>
 
             <div class="card-list" id="sparepartList"></div>
@@ -748,13 +762,22 @@
                 <form id="addPartForm" onsubmit="handleAddPart(event)">
                     <div class="form-group">
                         <label>No. Work Order (WO)</label>
-                        <input type="text" id="inputWO" list="masterWoList" placeholder="Ketik atau pilih No. WO (cth: WO-2026-003)" oninput="handleWoChange()" onchange="handleWoChange()" required>
+                        <input type="text" id="inputWO" list="masterWoList" placeholder="Ketik atau pilih No. WO (cth: 50981178)" oninput="handleWoChange()" onchange="handleWoChange()" required>
                         <datalist id="masterWoList"></datalist>
                         <div class="wo-hint" id="woMasterStatus">Masukkan No. WO untuk memuat daftar sparepart otomatis dari sheet MasterWO.</div>
                     </div>
                     <div class="form-group">
+                        <label>Type Transaksi</label>
+                        <select id="inputTypeTransaksi">
+                            <option value="">-- Pilih Type Transaksi --</option>
+                            <option value="Warranty">Warranty</option>
+                            <option value="Reguler">Reguler</option>
+                            <option value="Non-Warranty">Non-Warranty</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label>PO Number</label>
-                        <input type="text" id="inputPO" placeholder="Contoh: PMC PST/PJPN" required>
+                        <input type="text" id="inputPO" placeholder="Contoh: TRIDEA SENADA" required>
                     </div>
                     <div class="form-group">
                         <label>SPB Date</label>
@@ -933,9 +956,42 @@
             });
         }
 
+        function populateTypeTransaksiDropdowns(parts = []) {
+            const uniqueTypes = new Set(["Warranty", "Reguler", "Non-Warranty"]);
+            parts.forEach(p => {
+                const t = String(p.typeTransaksi || "").trim();
+                if (t) uniqueTypes.add(t);
+            });
+            Object.values(masterWoMap).forEach(arr => {
+                if (Array.isArray(arr)) {
+                    arr.forEach(item => {
+                        const t = String(item.typeTransaksi || "").trim();
+                        if (t) uniqueTypes.add(t);
+                    });
+                }
+            });
+
+            const filterEl = document.getElementById("filterTypeTransaksi");
+            if (filterEl) {
+                const prev = filterEl.value;
+                filterEl.innerHTML = '<option value="">Semua Type Transaksi</option>' +
+                    Array.from(uniqueTypes).sort().map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+                filterEl.value = prev;
+            }
+
+            const inputEl = document.getElementById("inputTypeTransaksi");
+            if (inputEl) {
+                const prev = inputEl.value;
+                inputEl.innerHTML = '<option value="">-- Pilih Type Transaksi --</option>' +
+                    Array.from(uniqueTypes).sort().map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+                inputEl.value = prev;
+            }
+        }
+
         function handleWoChange() {
             const woInput = document.getElementById("inputWO").value.trim().toUpperCase();
             const statusEl = document.getElementById("woMasterStatus");
+            const typeSelect = document.getElementById("inputTypeTransaksi");
 
             if (!woInput) {
                 currentChecklistItems = [];
@@ -949,9 +1005,22 @@
                 currentChecklistItems = matchedParts.map(p => ({
                     name: p.name || "",
                     partNumber: p.partNumber || "",
-                    qty: p.qty || "1 Pcs",
+                    qty: p.qty || "1",
                     checked: true
                 }));
+
+                const firstType = String(matchedParts[0].typeTransaksi || "").trim();
+                if (typeSelect && firstType) {
+                    const exists = Array.from(typeSelect.options).some(o => o.value === firstType);
+                    if (!exists) {
+                        const opt = document.createElement("option");
+                        opt.value = firstType;
+                        opt.textContent = firstType;
+                        typeSelect.appendChild(opt);
+                    }
+                    typeSelect.value = firstType;
+                }
+
                 statusEl.innerHTML = `✅ Ditemukan <strong>${matchedParts.length} item</strong> sparepart untuk <strong>${escapeHtml(woInput)}</strong>. Silakan ceklis item yang sesuai.`;
                 renderChecklistUI();
             } else {
@@ -1010,12 +1079,12 @@
             const partNumber = prompt("Part Number:", "-") ?? "-";
             const name = prompt("Nama Part:");
             if (name === null || !name.trim()) return;
-            const qty = prompt("Qty (cth: 1 Pcs):", "1 Pcs") ?? "1 Pcs";
+            const qty = prompt("Qty (cth: 1):", "1") ?? "1";
 
             currentChecklistItems.push({
                 partNumber: partNumber.trim() || "-",
                 name: name.trim(),
-                qty: qty.trim() || "1 Pcs",
+                qty: qty.trim() || "1",
                 checked: true
             });
             renderChecklistUI();
@@ -1073,6 +1142,7 @@
             listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#fff;">⏳ Mengambil data dari cloud...</div>';
 
             const parts = await fetchPartsFromCloud();
+            populateTypeTransaksiDropdowns(parts);
             listContainer.innerHTML = "";
 
             if (parts.length === 0) {
@@ -1091,6 +1161,12 @@
                     : `<i class="fa-solid fa-triangle-exclamation"></i> Pending WareHouse/Belum ready`;
                 const cardClass = isReady ? "card" : "card pending-card";
 
+                const woKey = String(item.wo || "").trim().toUpperCase();
+                const fallbackType = (masterWoMap[woKey] && masterWoMap[woKey][0])
+                    ? String(masterWoMap[woKey][0].typeTransaksi || "").trim()
+                    : "";
+                const typeTransaksiVal = String(item.typeTransaksi || fallbackType || "-").trim();
+
                 const partList = Array.isArray(item.items) ? item.items : [];
                 const itemsTextForSearch = partList
                     .map(p => `${p.name || ""} ${p.partNumber || ""} ${p.qty || ""}`)
@@ -1098,7 +1174,7 @@
                 const formattedDate = formatSpbDate(item.spbDate);
                 const picVal = item.picAmbil || item.PIC || "-";
                 const tglAmbilVal = item.tanggalAmbilWorkshop || item.Date || "";
-                const searchText = `${item.wo || ""} ${item.poNumber || ""} ${item.spbDate || ""} ${formattedDate} ${picVal} ${tglAmbilVal} ${itemsTextForSearch} ${item.location || ""}`.toLowerCase();
+                const searchText = `${item.wo || ""} ${typeTransaksiVal} ${item.poNumber || ""} ${item.spbDate || ""} ${formattedDate} ${picVal} ${tglAmbilVal} ${itemsTextForSearch} ${item.location || ""}`.toLowerCase();
 
                 const itemsHTML = partList.length > 0
                     ? partList.map((p, idx) => `
@@ -1135,12 +1211,13 @@
                 ` : "";
 
                 const cardHTML = `
-                    <div class="${cardClass}" data-search="${escapeHtml(searchText)}">
+                    <div class="${cardClass}" data-search="${escapeHtml(searchText)}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}">
                         <div class="card-header">
                             <span class="po-badge"><i class="fa-solid fa-file-invoice"></i> PO: ${escapeHtml(item.poNumber || "-")}</span>
                             <span class="status-sj ${badgeClass}">${badgeText}</span>
                         </div>
                         <div class="info-row"><span class="info-label">No. Order (WO):</span> ${escapeHtml(item.wo || "-")}</div>
+                        <div class="info-row"><span class="info-label">Type Transaksi:</span> ${escapeHtml(typeTransaksiVal)}</div>
                         <div class="info-row"><span class="info-label">PO Number:</span> ${escapeHtml(item.poNumber || "-")}</div>
                         <div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formatTanggalSaja(item.spbDate || formattedDate))}</div>
                         <div class="info-row"><span class="info-label">Lokasi Physical:</span> <span class="location-highlight">📍 ${escapeHtml(item.location || "-")}</span></div>
@@ -1227,6 +1304,7 @@
             const payloadDasar = {
                 id: Date.now(),
                 wo: document.getElementById("inputWO").value.trim().toUpperCase(),
+                typeTransaksi: document.getElementById("inputTypeTransaksi").value.trim(),
                 poNumber: document.getElementById("inputPO").value.trim(),
                 spbDate: document.getElementById("inputSpbDate").value.trim(),
                 sjStatus: document.getElementById("inputStatusSJ").value,
@@ -1271,12 +1349,17 @@
 
         function filterSpareparts() {
             const input = document.getElementById("searchInput").value.toLowerCase();
+            const typeFilter = (document.getElementById("filterTypeTransaksi").value || "").toLowerCase();
             const cards = document.getElementsByClassName("card");
             let visibleCount = 0;
 
             for (let i = 0; i < cards.length; i++) {
                 const searchData = cards[i].getAttribute("data-search") || "";
-                if (searchData.includes(input)) {
+                const cardType = cards[i].getAttribute("data-type") || "";
+                const matchText = searchData.includes(input);
+                const matchType = !typeFilter || cardType === typeFilter;
+
+                if (matchText && matchType) {
                     cards[i].style.display = "";
                     visibleCount++;
                 } else {

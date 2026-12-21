@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Workshop Sparepart Monitoring System</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicondua.png">
+    <link rel="apple-touch-icon" href="./favicondua.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-image: linear-gradient(rgba(15, 23, 42, 0.58), rgba(15, 23, 42, 0.68)), url("bg-ut2.jpeg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-brand {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ffcc00;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page-view {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        .page-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, rgba(255, 204, 0, 0.94), rgba(255, 165, 0, 0.94));
+            color: #1e293b;
+            padding: 22px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+        .welcome-card h2 { font-size: 1.4rem; margin-bottom: 6px; }
+        .welcome-card p { font-size: 0.9rem; opacity: 0.95; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+        .stat-box {
+            background: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(6px);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+        }
+        .stat-box i { font-size: 1.5rem; margin-bottom: 6px; }
+        .stat-number { font-size: 1.4rem; font-weight: bold; }
+        .stat-label { font-size: 0.78rem; color: #475569; font-weight: 600; }
+
+        .summary-percent-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+            border-left: 6px solid #0f172a;
+        }
+        .percent-bar-wrap {
+            display: flex;
+            width: 100%;
+            height: 14px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: #e2e8f0;
+            margin: 10px 0 12px;
+        }
+        .percent-seg-ready { background: #16a34a; height: 100%; transition: width 0.3s ease; }
+        .percent-seg-pending { background: #dc2626; height: 100%; transition: width 0.3s ease; }
+        .percent-legend {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            font-size: 0.84rem;
+        }
+        @media (max-width: 600px) {
+            .percent-legend { grid-template-columns: 1fr; }
+        }
+        .percent-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+        .percent-box strong { display: block; font-size: 1rem; color: #0f172a; }
+
+        .spotlight-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+            border-left: 6px solid #f59e0b;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+        }
+        .spotlight-card.adm-card {
+            border-left-color: #dc2626;
+        }
+        .spotlight-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .spotlight-eyebrow {
+            font-size: 0.72rem;
+            font-weight: bold;
+            color: #b45309;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .spotlight-card.adm-card .spotlight-eyebrow {
+            color: #b91c1c;
+        }
+        .spotlight-title { font-size: 1.05rem; color: #0f172a; margin-top: 2px; }
+        .wh-progress-track {
+            background: #e2e8f0;
+            height: 10px;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+        .wh-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #ea580c);
+            transition: width 0.3s ease;
+        }
+        .wh-row {
+            padding: 7px 0;
+            border-bottom: 1px dashed #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.84rem;
+            color: #334155;
+        }
+        .wh-row:last-child { border-bottom: none; }
+        .aging-pill {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .adm-part-tags {
+            margin-top: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .adm-part-tag {
+            background: #fee2e2;
+            color: #991b1b;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 6px;
+        }
+
+        .btn-edit-wo {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-edit-wo:hover { background: #fde68a; }
+
+        .edit-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.78);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .edit-modal.active { display: flex; }
+        .edit-modal-card {
+            background: #fff;
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+        }
+        .edit-part-check {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 0.84rem;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+
+        .menu-title {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+        .menu-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        .menu-card {
+            background: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(6px);
+            padding: 18px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .menu-card:hover {
+            transform: translateY(-3px);
+            border-color: #ffcc00;
+            background: #ffffff;
+        }
+        .menu-icon {
+            width: 50px; height: 50px; border-radius: 10px;
+            background: #f1f5f9; display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; color: #0f172a; flex-shrink: 0;
+        }
+        .menu-info h3 { font-size: 1rem; margin-bottom: 4px; }
+        .menu-info p { font-size: 0.8rem; color: #64748b; }
+
+        .top-actions {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            margin-bottom: 15px; flex-wrap: wrap; position: sticky; top: 62px; z-index: 90;
+            padding: 8px 10px; border-radius: 10px;
+            background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(8px);
+        }
+        .btn-back, .btn-refresh {
+            border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+            font-size: 0.85rem; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-back { background: rgba(255, 255, 255, 0.92); color: #0f172a; }
+        .btn-refresh { background: rgba(239, 246, 255, 0.95); color: #1d4ed8; font-size: 0.8rem; }
+
+        .search-filter-bar { display: grid; grid-template-columns: 1fr 220px; gap: 10px; margin-bottom: 15px; }
+        @media (max-width: 600px) { .search-filter-bar { grid-template-columns: 1fr; } }
+        .search-box input, .search-box select {
+            width: 100%; padding: 14px; font-size: 0.95rem; border: 2px solid #cbd5e1;
+            border-radius: 10px; outline: none; background: rgba(255, 255, 255, 0.95);
+        }
+        .card-list { display: flex; flex-direction: column; gap: 15px; }
+        .card {
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(6px);
+            border-radius: 12px; border-left: 6px solid #2563eb; padding: 16px;
+        }
+        .card.pending-card { border-left-color: #dc2626; }
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px dashed #e2e8f0; padding-bottom: 10px; margin-bottom: 10px; gap: 8px; flex-wrap: wrap;
+        }
+        .po-badge { background: #eff6ff; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.85rem; }
+        .status-sj { font-size: 0.75rem; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
+        .sj-ready { background: #dcfce7; color: #15803d; }
+        .sj-pending { background: #fee2e2; color: #b91c1c; }
+        .info-row { margin-bottom: 6px; font-size: 0.88rem; }
+        .info-label { font-weight: bold; color: #64748b; }
+        .location-highlight { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
+
+        .part-items-box { margin-top: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
+        .part-items-title { font-size: 0.85rem; font-weight: bold; color: #0f172a; margin-bottom: 8px; }
+        .part-item-row {
+            padding: 8px 6px; border-bottom: 1px dashed #cbd5e1;
+            display: grid; grid-template-columns: 1.15fr 1.4fr 0.75fr; align-items: center; gap: 10px;
+            font-size: 0.85rem; font-weight: bold; color: #0f172a;
+        }
+        .part-item-row:last-child { border-bottom: none; }
+        .part-col-left { text-align: left; word-break: break-word; }
+        .part-col-center { text-align: center; word-break: break-word; }
+        .part-col-right { text-align: right; white-space: nowrap; }
+
+        .img-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        @media (max-width: 600px) { .img-grid { grid-template-columns: 1fr; } }
+        .img-item { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px; }
+        .img-caption { font-size: 0.78rem; font-weight: bold; color: #475569; margin-bottom: 6px; display: flex; justify-content: space-between; }
+        .img-item img { width: 100%; height: 280px; object-fit: contain; background: #f1f5f9; border-radius: 7px; cursor: zoom-in; }
+        .no-results { text-align: center; color: #64748b; background: rgba(255, 255, 255, 0.95); padding: 20px; border-radius: 12px; display: none; }
+
+        .lightbox-modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+        .lightbox-modal.active { display: flex; }
+        .lightbox-content { position: relative; max-width: 900px; width: 100%; background: #fff; border-radius: 12px; padding: 14px; }
+        .lightbox-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; }
+        .lightbox-close { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 12px; border-radius: 7px; font-weight: bold; cursor: pointer; }
+        .lightbox-content img { width: 100%; max-height: 78vh; object-fit: contain; background: #f1f5f9; border-radius: 8px; }
+
+        .form-card { background: rgba(255, 255, 255, 0.95); padding: 20px; border-radius: 12px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 6px; color: #475569; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; background: #fff; }
+        .wo-hint { margin-top: 6px; font-size: 0.78rem; color: #475569; }
+        .photo-upload-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+        @media (max-width: 600px) { .photo-upload-grid { grid-template-columns: 1fr; } }
+        .photo-upload-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; }
+        .preview-box { margin-top: 10px; display: none; }
+        .preview-box img { width: 100%; height: 200px; object-fit: contain; background: #f1f5f9; border-radius: 8px; }
+
+        .dynamic-parts-section { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+        .dynamic-parts-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+        .checklist-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn-mini { background: #e2e8f0; color: #0f172a; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.76rem; font-weight: bold; cursor: pointer; }
+        .btn-add-row { background: #2563eb; color: #fff; border: none; padding: 6px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+        .checklist-empty { background: #fff; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 14px; text-align: center; font-size: 0.84rem; color: #64748b; }
+        .checklist-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .checklist-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+        .checklist-line-grid { flex: 1; display: grid; grid-template-columns: 1.15fr 1.4fr 0.75fr; gap: 10px; font-size: 0.85rem; font-weight: bold; }
+        .btn-remove-row { background: #fee2e2; color: #b91c1c; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: bold; cursor: pointer; }
+        .btn-submit { background: #0f172a; color: #fff; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: bold; font-size: 0.95rem; cursor: pointer; }
+
+        .map-card { background: rgba(255, 255, 255, 0.95); padding: 20px; border-radius: 12px; text-align: center; }
+        .zone-box { padding: 15px; border: 2px dashed #94a3b8; border-radius: 8px; margin-top: 10px; background: #f8fafc; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-brand"><i class="fa-solid fa-truck-monster"></i> WORKSHOP MONITORING UT MLW</div>
+        <div style="font-size:0.8rem; color:#cbd5e1;" id="liveClock"></div>
+    </div>
+
+    <div class="container">
+        <div id="homeView" class="page-view active">
+            <div class="welcome-card">
+                <h2 id="greetingText">Selamat Pagi, Tim! 👋</h2>
+                <p>Silakan pilih menu di bawah ini untuk mencari lokasi sparepart, pantau Process in Warehouse, atau update SPB Date.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <i class="fa-solid fa-circle-check" style="color: #16a34a;"></i>
+                    <div class="stat-number" id="statTotalReady">0</div>
+                    <div class="stat-label">Total SPB Ready</div>
+                </div>
+                <div class="stat-box">
+                    <i class="fa-solid fa-warehouse" style="color: #d97706;"></i>
+                    <div class="stat-number" id="statPendingWH">0</div>
+                    <div class="stat-label">Process in Warehouse</div>
+                </div>
+                <div class="stat-box">
+                    <i class="fa-solid fa-file-circle-exclamation" style="color: #dc2626;"></i>
+                    <div class="stat-number" id="statPendingSJ">0</div>
+                    <div class="stat-label">Pending Part</div>
+                </div>
+            </div>
+
+            <div class="spotlight-card">
+                <div class="spotlight-header">
+                    <div>
+                        <div class="spotlight-eyebrow">Focus Monitor · Kolom R (STATUS) MasterWO</div>
+                        <h3 class="spotlight-title">Process in Warehouse</h3>
+                    </div>
+                    <button type="button" class="btn-refresh" onclick="openPendingWarehouse()">
+                        <i class="fa-solid fa-filter"></i> Lihat Semua
+                    </button>
+                </div>
+                <div class="wh-progress-track"><div class="wh-progress-fill" id="whProgressBar"></div></div>
+                <div id="whSpotlightList" style="font-size:0.84rem; color:#475569;">Memuat ringkasan Process in Warehouse...</div>
+            </div>
+
+            <div class="spotlight-card adm-card">
+                <div class="spotlight-header">
+                    <div>
+                        <div class="spotlight-eyebrow">Focus Monitor · DataSparepart (Pending Part)</div>
+                        <h3 class="spotlight-title">Pending Part</h3>
+                    </div>
+                    <button type="button" class="btn-refresh" onclick="openPendingAdm()">
+                        <i class="fa-solid fa-filter"></i> Lihat Semua
+                    </button>
+                </div>
+                <div class="wh-progress-track">
+                    <div class="wh-progress-fill" id="admProgressBar" style="background: linear-gradient(90deg, #ef4444, #b91c1c);"></div>
+                </div>
+                <div id="admSpotlightList" style="font-size:0.84rem; color:#475569;">Memuat ringkasan Pending Part...</div>
+            </div>
+
+            <div class="summary-percent-card">
+                <div class="spotlight-header">
+                    <div>
+                        <div class="spotlight-eyebrow">Summary Sparepart · Total 100%</div>
+                        <h3 class="spotlight-title">Persentase Ready vs Pending Sparepart</h3>
+                    </div>
+                    <span class="aging-pill" id="summaryTotalInputLabel">Total Input: 0 WO</span>
+                </div>
+                <div class="percent-bar-wrap">
+                    <div class="percent-seg-ready" id="barReadyPct" style="width: 0%;"></div>
+                    <div class="percent-seg-pending" id="barPendingPct" style="width: 0%;"></div>
+                </div>
+                <div class="percent-legend">
+                    <div class="percent-box"><span style="color:#475569;">Total Diinput</span><strong id="pctTotalInput">0 WO (100%)</strong></div>
+                    <div class="percent-box"><span style="color:#15803d;">Ready / Terpenuhi</span><strong id="pctReadyVal">0 WO (0%)</strong></div>
+                    <div class="percent-box"><span style="color:#b91c1c;">Pending Sparepart</span><strong id="pctPendingVal">0 WO (0%)</strong></div>
+                </div>
+                <div id="partialWoSummary" style="margin-top:10px; font-size:0.8rem; color:#92400e;"></div>
+            </div>
+
+            <div class="menu-title">Menu Utama System</div>
+            <div class="menu-grid">
+                <div class="menu-card" onclick="switchPage('searchView')">
+                    <div class="menu-icon" style="background:#eff6ff; color:#2563eb;"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    <div class="menu-info"><h3>Cari Sparepart & Order</h3><p>Lihat lokasi rak, foto part, & SPB Date (Untuk Mekanik)</p></div>
+                </div>
+                <div class="menu-card" onclick="switchPage('inputView')">
+                    <div class="menu-icon" style="background:#fefce8; color:#ca8a04;"><i class="fa-solid fa-square-plus"></i></div>
+                    <div class="menu-info"><h3>Input / Update Sparepart</h3><p>Pilih/ketik No. WO lalu ceklis sparepart yang tersedia</p></div>
+                </div>
+                <div class="menu-card" onclick="switchPage('mapView')">
+                    <div class="menu-icon" style="background:#f0fdf4; color:#16a34a;"><i class="fa-solid fa-map-location-dot"></i></div>
+                    <div class="menu-info"><h3>Denah Zona Staging</h3><p>Panduan titik penempatan Rak Biru & Area Papan Tulis</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="searchView" class="page-view">
+            <div class="top-actions">
+                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
+                <button class="btn-refresh" onclick="renderParts()"><i class="fa-solid fa-rotate"></i> Sinkronkan Data</button>
+            </div>
+            <div class="search-box search-filter-bar">
+                <input type="text" id="searchInput" oninput="onSearchInput()" onkeyup="onSearchInput()" placeholder="🔍 Ketik No. Order (WO), PO Number, SPB Date, atau Nama Part...">
+                <select id="filterTypeTransaksi" onchange="filterSpareparts()">
+                    <option value="">Semua Type Transaksi</option>
+                    <option value="Warranty">Warranty</option>
+                    <option value="Transaksi">Transaksi</option>
+                </select>
+            </div>
+            <div class="card-list" id="sparepartList"></div>
+            <div class="no-results" id="noResults">Data sparepart atau No. Order tidak ditemukan.</div>
+        </div>
+
+        <div id="inputView" class="page-view">
+            <div class="top-actions">
+                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
+            </div>
+            <div class="form-card">
+                <h3 style="margin-bottom: 15px;">Form Input Sparepart & SPB Date</h3>
+                <form id="addPartForm" onsubmit="handleAddPart(event)">
+                    <div class="form-group">
+                        <label>No. Work Order (WO)</label>
+                        <input type="text" id="inputWO" list="masterWoList" placeholder="Ketik atau pilih No. WO (cth: 50981178)" oninput="handleWoChange()" onchange="handleWoChange()" required>
+                        <datalist id="masterWoList"></datalist>
+                        <div class="wo-hint" id="woMasterStatus">Masukkan No. WO untuk memuat daftar sparepart otomatis dari sheet MasterWO.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Type Transaksi</label>
+                        <select id="inputTypeTransaksi">
+                            <option value="">-- Pilih Type Transaksi --</option>
+                            <option value="Warranty">Warranty</option>
+                            <option value="Transaksi">Transaksi</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>PO Number</label><input type="text" id="inputPO" placeholder="Contoh: TRIDEA SENADA" required></div>
+                    <div class="form-group"><label>SPB Date</label><input type="date" id="inputSpbDate" required></div>
+                    <div class="form-group">
+                        <label>Status SPB</label>
+                        <select id="inputStatusSJ">
+                            <option value="ready">Ready (Workshop)</option>
+                            <option value="pending">Pending (Masih di Admin/Warehouse)</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>PIC</label><input type="text" id="picAmbil" placeholder="Contoh: Nama PIC"></div>
+                    <div class="form-group"><label>Date take to Workshop</label><input type="date" id="tanggalAmbilWorkshop"></div>
+
+                    <div class="dynamic-parts-section">
+                        <div class="dynamic-parts-header">
+                            <h4><i class="fa-solid fa-square-check"></i> Checklist Sparepart WO</h4>
+                            <div class="checklist-actions">
+                                <button type="button" class="btn-mini" onclick="toggleAllChecklist(true)">Pilih Semua</button>
+                                <button type="button" class="btn-mini" onclick="toggleAllChecklist(false)">Batal Semua</button>
+                                <button type="button" class="btn-add-row" onclick="addCustomChecklistItem()"><i class="fa-solid fa-plus"></i> Tambah Part Lain</button>
+                            </div>
+                        </div>
+                        <div id="partRowsContainer"><div class="checklist-empty">Pilih atau ketik No. WO yang terdaftar di sheet <strong>MasterWO</strong> agar list sparepart muncul otomatis.</div></div>
+                    </div>
+
+                    <div class="form-group"><label>Lokasi Penyimpanan Aktual</label><input type="text" id="inputLocation" placeholder="Contoh: RAK BIRU - TINGKAT 1 / ZONA C" required></div>
+
+                    <div class="photo-upload-grid">
+                        <div class="photo-upload-box">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><i class="fa-solid fa-camera"></i> Foto 1: Sparepart / Barang</label>
+                                <input type="file" id="inputPhoto1" accept="image/*" onchange="previewSelectedPhoto(event, 1)">
+                                <div class="preview-box" id="photoPreviewBox1"><img id="photoPreviewImg1" src="" alt="Preview Foto 1"></div>
+                            </div>
+                        </div>
+                        <div class="photo-upload-box">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label><i class="fa-solid fa-location-dot"></i> Foto 2: Lokasi / Area Rak</label>
+                                <input type="file" id="inputPhoto2" accept="image/*" onchange="previewSelectedPhoto(event, 2)">
+                                <div class="preview-box" id="photoPreviewBox2"><img id="photoPreviewImg2" src="" alt="Preview Foto 2"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Simpan & Tambah ke Daftar</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="mapView" class="page-view">
+            <div class="top-actions"><button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button></div>
+            <div class="map-card">
+                <h3>📍 Layout Area Staging Sparepart</h3>
+                <div class="zone-box"><strong>[ ZONA A: RAK BIRU UTAMA ]</strong><br><small>Tempat part ukuran sedang & box filter</small></div>
+                <div class="zone-box"><strong>[ ZONA B: AREA PAPAN TULIS ]</strong><br><small>Staging barang fast-moving & persiapan unit harian</small></div>
+                <div class="zone-box"><strong>[ ZONA C: STAGING LANTAI (JALUR KUNING) ]</strong><br><small>Khusus Pail/Jerigen Olin dan komponen besar</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="editWoModal" class="edit-modal" onclick="closeEditWoModal(event)">
+        <div class="edit-modal-card" onclick="event.stopPropagation()">
+            <div class="lightbox-header">
+                <span id="editModalTitle">Edit Sparepart WO</span>
+                <button type="button" class="lightbox-close" onclick="closeEditWoModal()">
+                    <i class="fa-solid fa-xmark"></i> Tutup
+                </button>
+            </div>
+            <form id="editWoForm" onsubmit="submitEditWo(event)">
+                <input type="hidden" id="editWoKey">
+                <div class="form-group">
+                    <label>Status SPB / Sparepart</label>
+                    <select id="editStatus">
+                        <option value="ready">Ready (Semua Part Sudah Lengkap)</option>
+                        <option value="pending">Pending (Masih Ada Part Kurang)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Lokasi Physical</label>
+                    <input type="text" id="editLocation" required>
+                </div>
+                <div class="form-group">
+                    <label>PIC</label>
+                    <input type="text" id="editPic">
+                </div>
+                <div class="form-group">
+                    <label>Date take to Workshop</label>
+                    <input type="date" id="editTanggalAmbil">
+                </div>
+                <div class="form-group">
+                    <label>Checklist Part Kurang (Centang = Sudah Ready / Tidak Kurang)</label>
+                    <div id="editMissingChecklist"></div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-mini" onclick="markAllEditPartsReady()">
+                        <i class="fa-solid fa-check-double"></i> Tandai Semua Ready
+                    </button>
+                    <button type="submit" class="btn-submit" style="flex:1;">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="lightboxModal" class="lightbox-modal" onclick="closeLightbox(event)">
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <div class="lightbox-header"><span id="lightboxTitle">Preview Foto</span><button type="button" class="lightbox-close" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i> Tutup</button></div>
+            <img id="lightboxImg" src="" alt="Zoom Foto">
+        </div>
+    </div>
+
+    <script>
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVd6nWjJ8JlVkSVFdGwVV0zQPV5PJ506zN-G7FgAbhjWULcO9QsNcNoM1C-BL92QEj/exec";
+
+        let uploadedPhoto1Base64 = "";
+        let uploadedPhoto2Base64 = "";
+        let masterWoMap = {};
+        let masterWoRowsRaw = [];
+        let masterPendingRows = [];
+        let currentChecklistItems = [];
+        let pendingWarehouseOnly = false;
+        let pendingAdmOnly = false;
+        let cachedParts = [];
+        let cachedSummaryStats = null;
+        let cachedPendingAdmList = [];
+
+        function normalizeWoKey(val) { return String(val || "").replace(/\s+/g, "").trim().toUpperCase(); }
+        function isValidImageSrc(val) {
+            if (!val || typeof val !== "string") return false;
+            const s = val.trim();
+            return s.startsWith("data:image/") || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("images/") || s.startsWith("bg-ut.");
+        }
+        function openLightbox(src, title) {
+            if (!isValidImageSrc(src)) return;
+            document.getElementById("lightboxTitle").innerText = title || "Preview Foto";
+            document.getElementById("lightboxImg").src = src;
+            document.getElementById("lightboxModal").classList.add("active");
+        }
+        function closeLightbox() {
+            document.getElementById("lightboxModal").classList.remove("active");
+            document.getElementById("lightboxImg").src = "";
+        }
+        function formatTanggalSaja(val) {
+            if (!val) return "-";
+            const str = String(val).trim();
+            const matchISO = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (matchISO) return new Date(Number(matchISO[1]), Number(matchISO[2]) - 1, Number(matchISO[3])).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+            const parsed = new Date(str);
+            return !isNaN(parsed.getTime()) ? parsed.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : str;
+        }
+        function buildMasterWoMap(rows) {
+            const mapObj = {};
+            if (!Array.isArray(rows)) return mapObj;
+            rows.forEach(r => {
+                const woKey = normalizeWoKey(r.wo);
+                if (!woKey) return;
+                if (!mapObj[woKey]) mapObj[woKey] = [];
+                mapObj[woKey].push({
+                    partNumber: String(r.partNumber || r.model || "-").trim(),
+                    name: String(r.partName || r.name || (r.sn ? `SN: ${r.sn}` : (r.customer || woKey))).trim(),
+                    qty: String(r.orderQty ?? r.qty ?? "1"),
+                    typeTransaksi: String(r.typeTransaksi || "").trim(),
+                    statusSheet: String(r.statusSheet || "").trim(),
+                    aging: r.aging ?? "",
+                    remarks: String(r.remarks || "").trim()
+                });
+            });
+            return mapObj;
+        }
+        function populateMasterWoDatalist(mapObj) {
+            const dl = document.getElementById("masterWoList");
+            if (!dl) return;
+            dl.innerHTML = "";
+            Object.keys(mapObj).sort().forEach(woKey => {
+                const opt = document.createElement("option");
+                opt.value = woKey;
+                dl.appendChild(opt);
+            });
+        }
+        function populateTypeTransaksiDropdowns() {
+            const fixedTypes = ["Warranty", "Transaksi"];
+            const filterEl = document.getElementById("filterTypeTransaksi");
+            if (filterEl) {
+                const prev = filterEl.value;
+                filterEl.innerHTML = '<option value="">Semua Type Transaksi</option>' + fixedTypes.map(t => `<option value="${t}">${t}</option>`).join("");
+                filterEl.value = fixedTypes.includes(prev) ? prev : "";
+            }
+            const inputEl = document.getElementById("inputTypeTransaksi");
+            if (inputEl) {
+                const prev = inputEl.value;
+                inputEl.innerHTML = '<option value="">-- Pilih Type Transaksi --</option>' + fixedTypes.map(t => `<option value="${t}">${t}</option>`).join("");
+                inputEl.value = fixedTypes.includes(prev) ? prev : "";
+            }
+        }
+        function handleWoChange() {
+            const woInput = normalizeWoKey(document.getElementById("inputWO").value);
+            const statusEl = document.getElementById("woMasterStatus");
+            const typeSelect = document.getElementById("inputTypeTransaksi");
+            if (!woInput) {
+                currentChecklistItems = [];
+                renderChecklistUI();
+                statusEl.innerText = "Masukkan No. WO untuk memuat daftar sparepart otomatis dari sheet MasterWO.";
+                return;
+            }
+            const matchedParts = masterWoMap[woInput];
+            if (Array.isArray(matchedParts) && matchedParts.length > 0) {
+                currentChecklistItems = matchedParts.map(p => ({ name: p.name || "", partNumber: p.partNumber || "", qty: p.qty || "1", checked: true }));
+                const firstType = String(matchedParts[0].typeTransaksi || "").trim().toLowerCase();
+                if (typeSelect) {
+                    if (firstType === "warranty") typeSelect.value = "Warranty";
+                    else if (firstType === "transaksi") typeSelect.value = "Transaksi";
+                }
+                statusEl.innerHTML = `✅ Ditemukan <strong>${matchedParts.length} item</strong> sparepart untuk <strong>${escapeHtml(woInput)}</strong>.`;
+                renderChecklistUI();
+            } else {
+                statusEl.innerHTML = `ℹ️ No. WO <strong>${escapeHtml(woInput)}</strong> belum ada di sheet <strong>MasterWO</strong>.`;
+                if (currentChecklistItems.length === 0) renderChecklistUI();
+            }
+        }
+        function renderChecklistUI() {
+            const container = document.getElementById("partRowsContainer");
+            if (!container) return;
+            if (!Array.isArray(currentChecklistItems) || currentChecklistItems.length === 0) {
+                container.innerHTML = '<div class="checklist-empty">Belum ada daftar sparepart untuk WO ini.</div>';
+                return;
+            }
+            container.innerHTML = currentChecklistItems.map((item, idx) => `
+                <div class="checklist-item">
+                    <div class="checklist-left">
+                        <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleChecklistItem(${idx}, this.checked)">
+                        <div class="checklist-line-grid">
+                            <div class="part-col-left">${idx + 1}. ${escapeHtml(item.partNumber || "-")}</div>
+                            <div class="part-col-center">${escapeHtml(item.name || "-")}</div>
+                            <div class="part-col-right">Qty: ${escapeHtml(item.qty || "-")}</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-remove-row" onclick="removeChecklistItem(${idx})"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            `).join("");
+        }
+        function toggleChecklistItem(index, isChecked) { if (currentChecklistItems[index]) currentChecklistItems[index].checked = Boolean(isChecked); }
+        function toggleAllChecklist(isChecked) { currentChecklistItems = currentChecklistItems.map(item => ({ ...item, checked: Boolean(isChecked) })); renderChecklistUI(); }
+        function removeChecklistItem(index) { currentChecklistItems.splice(index, 1); renderChecklistUI(); }
+        function addCustomChecklistItem() {
+            const partNumber = prompt("Part Number:", "-") ?? "-";
+            const name = prompt("Nama Part:");
+            if (name === null || !name.trim()) return;
+            const qty = prompt("Qty (cth: 1):", "1") ?? "1";
+            currentChecklistItems.push({ partNumber: partNumber.trim() || "-", name: name.trim(), qty: qty.trim() || "1", checked: true });
+            renderChecklistUI();
+        }
+        function resetChecklistForm() {
+            currentChecklistItems = [];
+            renderChecklistUI();
+            const statusEl = document.getElementById("woMasterStatus");
+            if (statusEl) statusEl.innerText = "Masukkan No. WO untuk memuat daftar sparepart otomatis dari sheet MasterWO.";
+        }
+        function isPendingWarehouse(row) {
+            const statusR = String(row.statusSheet || row.sjStatus || "").trim().toLowerCase();
+            if (statusR !== "pending") return false;
+            const teks = `${row.remarks || ""} ${row.location || ""}`.toLowerCase();
+            return !(teks.includes("workshop") || teks.includes("ws") || teks.includes("admin") || teks.includes("adm"));
+        }
+        function deduplicatePartsByWo(parts) {
+            const map = new Map();
+            (Array.isArray(parts) ? parts : []).forEach(item => {
+                const woKey = normalizeWoKey(item.wo);
+                const key = woKey || `ID_${item.id || Math.random()}`;
+                const existing = map.get(key);
+                if (!existing) {
+                    map.set(key, { ...item, items: Array.isArray(item.items) ? item.items.slice() : [] });
+                } else {
+                    const nextStatus = String(item.sjStatus || item.statusSheet || "").trim().toLowerCase();
+                    if (nextStatus) {
+                        existing.sjStatus = item.sjStatus || existing.sjStatus;
+                        existing.statusSheet = item.statusSheet || existing.statusSheet;
+                    }
+                    if (item.photo1) existing.photo1 = item.photo1;
+                    if (item.photo2) existing.photo2 = item.photo2;
+                    if (item.location) existing.location = item.location;
+                    if (item.picAmbil || item.pic) existing.picAmbil = item.picAmbil || item.pic;
+                    if (item.spbDate) existing.spbDate = item.spbDate;
+                    if (Array.isArray(item.items) && item.items.length > 0) existing.items = item.items.slice();
+                }
+            });
+            return Array.from(map.values());
+        }
+        function buildPendingWarehouseCardsFromMaster(sourceRows) {
+            const rows = Array.isArray(sourceRows) ? sourceRows : [];
+            const uniqueMap = new Map();
+            rows.forEach(r => {
+                if (!isPendingWarehouse(r)) return;
+                const woKey = normalizeWoKey(r.wo);
+                if (!woKey) return;
+                const ageNum = Number(r.aging);
+                const validAge = Number.isFinite(ageNum) ? ageNum : null;
+                const itemLine = {
+                    partNumber: String(r.partNumber || r.model || "-").trim(),
+                    name: String(r.partName || r.name || (r.sn ? `SN: ${r.sn}` : (r.customer || woKey))).trim(),
+                    qty: String(r.orderQty ?? r.qty ?? "1")
+                };
+                if (!uniqueMap.has(woKey)) {
+                    uniqueMap.set(woKey, { wo: woKey, poNumber: r.customer || "-", typeTransaksi: r.typeTransaksi || "-", spbDate: r.orderDate || "", sjStatus: "pending", statusSheet: "Pending", aging: validAge, remarks: r.remarks || "", location: "MasterWO", picAmbil: r.pic || "-", tanggalAmbilWorkshop: "", items: [itemLine] });
+                } else {
+                    const existing = uniqueMap.get(woKey);
+                    if (validAge !== null) existing.aging = existing.aging === null ? validAge : Math.max(existing.aging, validAge);
+                    existing.items.push(itemLine);
+                }
+            });
+            return Array.from(uniqueMap.values()).sort((a, b) => (b.aging ?? -1) - (a.aging ?? -1));
+        }
+        function resolvePartsForCard(item) {
+            const woKey = normalizeWoKey(item.wo);
+            const rawItems = Array.isArray(item.items) ? item.items.filter(p => p && (p.partNumber || p.name || p.partName || p.qty)) : [];
+            if (rawItems.length > 0) return rawItems.map(p => ({ partNumber: String(p.partNumber || p.part_number || "-").trim(), name: String(p.name || p.partName || p.part_name || "-").trim(), qty: String(p.qty ?? p.orderQty ?? "1").trim() }));
+            if (woKey && Array.isArray(masterWoMap[woKey]) && masterWoMap[woKey].length > 0) return masterWoMap[woKey];
+            const pendingMatch = Array.isArray(masterPendingRows) ? masterPendingRows.find(m => normalizeWoKey(m.wo) === woKey) : null;
+            if (pendingMatch && Array.isArray(pendingMatch.items) && pendingMatch.items.length > 0) return pendingMatch.items;
+            return [];
+        }
+        function buildPendingAdmFallback(parts) {
+            return deduplicatePartsByWo(parts)
+                .filter(p => {
+                    const st = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
+                    return st !== "ready" && st !== "full";
+                })
+                .map(p => {
+                    const woKey = normalizeWoKey(p.wo);
+                    let missing = Array.isArray(p.missingItems) ? p.missingItems : [];
+                    if (!missing.length) {
+                        const masterRows = masterWoRowsRaw.filter(r => normalizeWoKey(r.wo) === woKey);
+                        missing = masterRows
+                            .filter(r => Number(r.supplyQty || 0) < Number(r.orderQty || 0))
+                            .map(r => ({
+                                partNumber: r.partNumber || "-",
+                                name: r.partName || "-",
+                                lackQty: Math.max(1, Number(r.orderQty || 1) - Number(r.supplyQty || 0))
+                            }));
+                    }
+                    if (!missing.length && Array.isArray(p.items) && p.items.length) {
+                        missing = p.items.map(it => ({
+                            partNumber: it.partNumber || "-",
+                            name: it.name || "-",
+                            lackQty: it.qty || 1
+                        }));
+                    }
+                    return {
+                        wo: woKey,
+                        poNumber: p.poNumber || "-",
+                        status: p.sjStatus || "Pending",
+                        pic: p.picAmbil || "-",
+                        missingItems: missing
+                    };
+                });
+        }
+        function renderPendingAdmSpotlight(parts) {
+            const list = cachedPendingAdmList.length > 0
+                ? cachedPendingAdmList
+                : buildPendingAdmFallback(parts);
+
+            const totalRef = Math.max(1, Number(cachedSummaryStats?.total) || deduplicatePartsByWo(parts).length || 1);
+            const pct = Math.min(100, Math.round((list.length / totalRef) * 100));
+            const bar = document.getElementById("admProgressBar");
+            if (bar) bar.style.width = `${pct}%`;
+
+            const el = document.getElementById("admSpotlightList");
+            if (!el) return;
+
+            if (!list.length) {
+                el.innerHTML = "Tidak ada WO Pending Part saat ini.";
+                return;
+            }
+
+            el.innerHTML = list.slice(0, 5).map(item => {
+                const miss = Array.isArray(item.missingItems) ? item.missingItems : [];
+                const tagsHtml = miss.length > 0
+                    ? `<div class="adm-part-tags">${miss.map(m =>
+                        `<span class="adm-part-tag">${escapeHtml(m.partNumber || "-")} · ${escapeHtml(m.name || "-")} (kurang ${escapeHtml(String(m.lackQty ?? m.orderQty ?? 1))})</span>`
+                    ).join("")}</div>`
+                    : `<div style="margin-top:4px; font-size:0.78rem; color:#64748b;">Belum ada rincian part kurang di sheet (status: ${escapeHtml(item.status || "Pending")}).</div>`;
+
+                return `
+                    <div class="wh-row" style="flex-direction:column; align-items:flex-start;">
+                        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span><strong>WO ${escapeHtml(item.wo)}</strong> · PO: ${escapeHtml(item.poNumber || "-")} · PIC: ${escapeHtml(item.pic || "-")}</span>
+                            <button type="button" class="btn-edit-wo" onclick="openEditWoModal('${escapeHtml(item.wo)}')">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit / Ready
+                            </button>
+                        </div>
+                        ${tagsHtml}
+                    </div>
+                `;
+            }).join("");
+        }
+        function renderSparepartPercentageSummary() {
+            let total = 0, ready = 0, pending = 0, readyPct = 0, pendingPct = 0;
+
+            if (cachedSummaryStats && typeof cachedSummaryStats.total === "number") {
+                total = Number(cachedSummaryStats.total || 0);
+                ready = Number(cachedSummaryStats.ready || 0);
+                pending = Number(cachedSummaryStats.pending || 0);
+                readyPct = Number(cachedSummaryStats.readyPct || 0);
+                pendingPct = Number(cachedSummaryStats.pendingPct || 0);
+            } else {
+                ready = Number(document.getElementById("statTotalReady").innerText) || 0;
+                const pendingWh = Number(document.getElementById("statPendingWH").innerText) || 0;
+                const pendingAdm = Number(document.getElementById("statPendingSJ").innerText) || 0;
+                const uniqueMasterWo = new Set(
+                    (Array.isArray(masterWoRowsRaw) ? masterWoRowsRaw : [])
+                        .map(r => normalizeWoKey(r.wo))
+                        .filter(Boolean)
+                ).size;
+                pending = pendingWh + pendingAdm;
+                total = Math.max(uniqueMasterWo, ready + pending);
+                readyPct = total > 0 ? Math.round((ready / total) * 100) : 0;
+                pendingPct = total > 0 ? Math.max(0, 100 - readyPct) : 0;
+            }
+
+            document.getElementById("summaryTotalInputLabel").innerText = `Total Input: ${total} WO`;
+            document.getElementById("pctTotalInput").innerText = `${total} WO (100%)`;
+            document.getElementById("pctReadyVal").innerText = `${ready} WO (${readyPct}%)`;
+            document.getElementById("pctPendingVal").innerText = `${pending} WO (${pendingPct}%)`;
+            document.getElementById("barReadyPct").style.width = `${readyPct}%`;
+            document.getElementById("barPendingPct").style.width = `${pendingPct}%`;
+            document.getElementById("partialWoSummary").innerHTML = "";
+        }
+        function renderWarehouseSpotlight(sourceRows) {
+            const rows = Array.isArray(sourceRows) ? sourceRows : [];
+            const whRows = rows.filter(isPendingWarehouse);
+            const uniqueMap = new Map();
+            whRows.forEach(it => {
+                const woKey = normalizeWoKey(it.wo);
+                if (!woKey) return;
+                const age = Number(it.aging);
+                const ex = uniqueMap.get(woKey);
+                if (!ex) uniqueMap.set(woKey, { wo: woKey, customer: it.customer || it.name || "-", aging: Number.isFinite(age) ? age : null, itemCount: 1 });
+                else { ex.itemCount += 1; if (Number.isFinite(age)) ex.aging = ex.aging === null ? age : Math.max(ex.aging, age); }
+            });
+            const uniqueItems = Array.from(uniqueMap.values()).sort((a, b) => (b.aging ?? -1) - (a.aging ?? -1));
+            const totalUnique = new Set(rows.map(r => normalizeWoKey(r.wo)).filter(Boolean)).size || 1;
+            document.getElementById("statPendingWH").innerText = uniqueItems.length;
+            document.getElementById("whProgressBar").style.width = `${Math.min(100, Math.round((uniqueItems.length / totalUnique) * 100))}%`;
+            const listEl = document.getElementById("whSpotlightList");
+            if (!uniqueItems.length) { listEl.innerHTML = "Tidak ada item Process in Warehouse saat ini."; return; }
+            listEl.innerHTML = uniqueItems.slice(0, 5).map(it => `<div class="wh-row"><span><strong>WO ${escapeHtml(it.wo)}</strong> · ${escapeHtml(it.customer)}${it.itemCount > 1 ? ` (${it.itemCount} line)` : ""}</span><span class="aging-pill">Aging: ${it.aging !== null ? `${it.aging} hr` : "- hr"}</span></div>`).join("");
+        }
+        async function fetchPartsFromCloud() {
+            try {
+                const endpoint = `${APPS_SCRIPT_URL}${APPS_SCRIPT_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
+                const res = await fetch(endpoint);
+                const json = await res.json();
+                if (json && (json.ok === true || json.status === "ok")) {
+                    if (Array.isArray(json.masterWO)) {
+                        masterWoRowsRaw = json.masterWO;
+                        masterWoMap = buildMasterWoMap(json.masterWO);
+                        populateMasterWoDatalist(masterWoMap);
+                    }
+                    masterPendingRows = Array.isArray(json.masterPending) ? json.masterPending : buildPendingWarehouseCardsFromMaster(masterWoRowsRaw);
+                    cachedPendingAdmList = Array.isArray(json.pendingAdmList) ? json.pendingAdmList : [];
+                    cachedSummaryStats = (json.summaryStats && typeof json.summaryStats.total === "number") ? json.summaryStats : null;
+                    const deduped = deduplicatePartsByWo(Array.isArray(json.data) ? json.data : []).map(item => ({ ...item, items: resolvePartsForCard(item) }));
+                    cachedParts = deduped;
+                    return deduped;
+                }
+                return [];
+            } catch (err) {
+                console.error("Gagal mengambil data cloud:", err);
+                return [];
+            }
+        }
+        function updateStats(parts) {
+            const uniqueParts = deduplicatePartsByWo(parts);
+            const readyWos = new Set(), pendingWos = new Set();
+            uniqueParts.forEach(p => {
+                const woKey = normalizeWoKey(p.wo);
+                if (!woKey) return;
+                const st = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
+                if (st === "ready" || st === "full") readyWos.add(woKey);
+                else if (st === "pending") pendingWos.add(woKey);
+            });
+            document.getElementById("statTotalReady").innerText = readyWos.size;
+            document.getElementById("statPendingSJ").innerText = pendingWos.size;
+            renderWarehouseSpotlight(masterWoRowsRaw.length > 0 ? masterWoRowsRaw : uniqueParts);
+            renderPendingAdmSpotlight(uniqueParts);
+            renderSparepartPercentageSummary();
+        }
+        function renderCardList(parts) {
+            const listContainer = document.getElementById("sparepartList");
+            const noResultsEl = document.getElementById("noResults");
+            noResultsEl.style.display = "none";
+            listContainer.innerHTML = "";
+            if (!Array.isArray(parts) || parts.length === 0) { noResultsEl.style.display = "block"; return; }
+            parts.forEach(item => {
+                const st = String(item.sjStatus || item.statusSheet || "").trim().toLowerCase();
+                const isReady = st === "ready" || st === "full";
+                const woKey = normalizeWoKey(item.wo);
+                const masterItems = masterWoMap[woKey] || [];
+                const typeTransaksiVal = String(item.typeTransaksi || (masterItems[0]?.typeTransaksi) || "-").trim();
+                const partList = resolvePartsForCard(item);
+                const picVal = item.picAmbil || item.pic || "-";
+                const tglAmbilVal = item.tanggalAmbilWorkshop || "";
+                const searchText = `${item.wo || ""} ${typeTransaksiVal} ${item.poNumber || ""} ${item.spbDate || ""} ${picVal} ${item.location || ""}`.toLowerCase();
+                const rawImg1 = item.photo1 || "", rawImg2 = item.photo2 || "";
+                const hasImg1 = isValidImageSrc(rawImg1), hasImg2 = isValidImageSrc(rawImg2);
+
+                listContainer.insertAdjacentHTML("beforeend", `
+                    <div class="card ${isReady ? "" : "pending-card"}" data-search="${escapeHtml(searchText)}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}" data-pending-wh="${(pendingWarehouseOnly || isPendingWarehouse(item)) ? "1" : "0"}">
+                        <div class="card-header">
+                            <span class="po-badge">PO: ${escapeHtml(item.poNumber || "-")}</span>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <span class="status-sj ${isReady ? "sj-ready" : "sj-pending"}">${isReady ? "Part Ready" : (pendingAdmOnly ? "Pending Part" : "Process in Warehouse")}</span>
+                                <button type="button" class="btn-edit-wo" onclick="openEditWoModal('${escapeHtml(item.wo || "")}')">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit / Ready
+                                </button>
+                            </div>
+                        </div>
+                        <div class="info-row"><span class="info-label">No. Order (WO):</span> ${escapeHtml(item.wo || "-")}</div>
+                        <div class="info-row"><span class="info-label">Type Transaksi:</span> ${escapeHtml(typeTransaksiVal)}</div>
+                        <div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formatTanggalSaja(item.spbDate))}</div>
+                        <div class="info-row"><span class="info-label">Lokasi Physical:</span> <span class="location-highlight">📍 ${escapeHtml(item.location || "-")}</span></div>
+                        <div class="info-row"><span class="info-label">PIC:</span> ${escapeHtml(picVal)}</div>
+                        <div class="info-row"><span class="info-label">Date:</span> ${escapeHtml(tglAmbilVal ? formatTanggalSaja(tglAmbilVal) : "-")}</div>
+                        <div class="part-items-box">
+                            <div class="part-items-title">📦 List Sparepart (${partList.length} Item):</div>
+                            ${partList.map((p, idx) => `<div class="part-item-row"><div class="part-col-left">${idx + 1}. ${escapeHtml(p.partNumber || "-")}</div><div class="part-col-center">${escapeHtml(p.name || "-")}</div><div class="part-col-right">Qty: ${escapeHtml(p.qty || "-")}</div></div>`).join("")}
+                        </div>
+                        ${(hasImg1 || hasImg2) ? `<div class="img-grid">${hasImg1 ? `<div class="img-item"><div class="img-caption">Foto 1</div><img src="${escapeHtml(rawImg1)}" onclick="openLightbox(this.src, 'Foto 1')"></div>` : ""}${hasImg2 ? `<div class="img-item"><div class="img-caption">Foto 2</div><img src="${escapeHtml(rawImg2)}" onclick="openLightbox(this.src, 'Foto 2')"></div>` : ""}</div>` : ""}
+                    </div>
+                `);
+            });
+        }
+
+        function openEditWoModal(woKey) {
+            const key = normalizeWoKey(woKey);
+            const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
+            const admItem = cachedPendingAdmList.find(x => normalizeWoKey(x.wo) === key) || {};
+
+            document.getElementById("editWoKey").value = key;
+            document.getElementById("editModalTitle").innerText = `Edit Sparepart · WO ${key}`;
+            document.getElementById("editLocation").value = spItem.location || "";
+            document.getElementById("editPic").value = spItem.picAmbil || spItem.pic || admItem.pic || "";
+            document.getElementById("editTanggalAmbil").value = (spItem.tanggalAmbilWorkshop || "").slice(0, 10);
+
+            const missingList = Array.isArray(admItem.missingItems) && admItem.missingItems.length > 0
+                ? admItem.missingItems
+                : (Array.isArray(spItem.missingItems) ? spItem.missingItems : []);
+
+            const box = document.getElementById("editMissingChecklist");
+            if (!missingList.length) {
+                box.innerHTML = '<div class="checklist-empty">Tidak ada catatan part kurang. Pilih <strong>Ready</strong> untuk menandai WO selesai.</div>';
+                document.getElementById("editStatus").value = "ready";
+            } else {
+                document.getElementById("editStatus").value = "pending";
+                box.innerHTML = missingList.map((m, i) => `
+                    <label class="edit-part-check">
+                        <span style="display:flex; align-items:center; gap:8px;">
+                            <input type="checkbox" class="edit-miss-cb" data-idx="${i}" onchange="syncStatusFromEditChecklist()">
+                            <strong>${escapeHtml(m.partNumber || "-")}</strong> · ${escapeHtml(m.name || "-")}
+                        </span>
+                        <span class="aging-pill">Kurang ${escapeHtml(String(m.lackQty ?? m.orderQty ?? 1))}</span>
+                    </label>
+                `).join("");
+            }
+
+            document.getElementById("editWoModal").classList.add("active");
+        }
+
+        function closeEditWoModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById("editWoModal").classList.remove("active");
+        }
+
+        function syncStatusFromEditChecklist() {
+            const cbs = Array.from(document.querySelectorAll(".edit-miss-cb"));
+            if (!cbs.length) return;
+            const allChecked = cbs.every(cb => cb.checked);
+            document.getElementById("editStatus").value = allChecked ? "ready" : "pending";
+        }
+
+        function markAllEditPartsReady() {
+            document.querySelectorAll(".edit-miss-cb").forEach(cb => { cb.checked = true; });
+            document.getElementById("editStatus").value = "ready";
+        }
+
+        async function submitEditWo(event) {
+            event.preventDefault();
+            const key = normalizeWoKey(document.getElementById("editWoKey").value);
+            const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
+            const admItem = cachedPendingAdmList.find(x => normalizeWoKey(x.wo) === key) || {};
+            const baseMissing = Array.isArray(admItem.missingItems) && admItem.missingItems.length > 0
+                ? admItem.missingItems
+                : (Array.isArray(spItem.missingItems) ? spItem.missingItems : []);
+
+            const cbs = Array.from(document.querySelectorAll(".edit-miss-cb"));
+            const remainingMissing = cbs.length > 0
+                ? baseMissing.filter((_, i) => !(cbs[i] && cbs[i].checked))
+                : [];
+
+            let nextStatus = document.getElementById("editStatus").value;
+            if (remainingMissing.length === 0 && nextStatus === "ready") {
+                nextStatus = "ready";
+            } else if (remainingMissing.length > 0) {
+                nextStatus = "pending";
+            }
+
+            const existingItems = Array.isArray(spItem.items) ? spItem.items.slice() : [];
+            const newlyReadyItems = cbs.length > 0
+                ? baseMissing.filter((_, i) => cbs[i] && cbs[i].checked).map(m => ({
+                    partNumber: m.partNumber || "-",
+                    name: m.name || "-",
+                    qty: String(m.lackQty ?? m.orderQty ?? 1)
+                }))
+                : [];
+
+            const mergedItems = existingItems.concat(newlyReadyItems);
+
+            const payload = {
+                action: "update_wo",
+                wo: key,
+                sjStatus: nextStatus,
+                location: document.getElementById("editLocation").value.trim(),
+                picAmbil: document.getElementById("editPic").value.trim(),
+                tanggalAmbilWorkshop: document.getElementById("editTanggalAmbil").value,
+                items: mergedItems,
+                missingItems: remainingMissing,
+                isPartial: remainingMissing.length > 0
+            };
+
+            await fetch(APPS_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            cachedPendingAdmList = cachedPendingAdmList
+                .map(x => {
+                    if (normalizeWoKey(x.wo) !== key) return x;
+                    return { ...x, status: nextStatus, missingItems: remainingMissing };
+                })
+                .filter(x => nextStatus !== "ready" || x.missingItems.length > 0);
+
+            cachedParts = cachedParts.map(p => {
+                if (normalizeWoKey(p.wo) !== key) return p;
+                return {
+                    ...p,
+                    sjStatus: nextStatus,
+                    location: payload.location,
+                    picAmbil: payload.picAmbil,
+                    tanggalAmbilWorkshop: payload.tanggalAmbilWorkshop,
+                    items: mergedItems,
+                    missingItems: remainingMissing
+                };
+            });
+
+            closeEditWoModal();
+            updateStats(cachedParts);
+            renderCardList(cachedParts);
+            filterSpareparts();
+            alert(`WO ${key} diperbarui menjadi ${nextStatus.toUpperCase()}.`);
+        }
+
+        async function openPendingWarehouse() {
+            pendingAdmOnly = false;
+            pendingWarehouseOnly = true;
+            switchPage("searchView", true);
+            const parts = await fetchPartsFromCloud();
+            updateStats(parts);
+            renderCardList(buildPendingWarehouseCardsFromMaster(masterWoRowsRaw));
+            filterSpareparts();
+        }
+        async function openPendingAdm() {
+            pendingWarehouseOnly = false;
+            pendingAdmOnly = true;
+            switchPage("searchView", true);
+            const parts = await fetchPartsFromCloud();
+            updateStats(parts);
+            const admWos = new Set(
+                (cachedPendingAdmList.length > 0 ? cachedPendingAdmList : buildPendingAdmFallback(parts))
+                    .map(x => normalizeWoKey(x.wo))
+            );
+            const filteredCards = deduplicatePartsByWo(parts).filter(p => admWos.has(normalizeWoKey(p.wo)));
+            renderCardList(filteredCards);
+            filterSpareparts();
+        }
+        async function renderParts() {
+            pendingWarehouseOnly = false;
+            pendingAdmOnly = false;
+            const listContainer = document.getElementById("sparepartList");
+            listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#fff;">⏳ Mengambil data dari cloud...</div>';
+            const parts = await fetchPartsFromCloud();
+            populateTypeTransaksiDropdowns();
+            renderCardList(parts);
+            updateStats(parts);
+            filterSpareparts();
+        }
+        function previewSelectedPhoto(event, slot) {
+            const file = event.target.files[0];
+            const box = document.getElementById(`photoPreviewBox${slot}`);
+            const imgEl = document.getElementById(`photoPreviewImg${slot}`);
+            if (!file) { if (slot === 1) uploadedPhoto1Base64 = ""; else uploadedPhoto2Base64 = ""; box.style.display = "none"; return; }
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    const scale = img.width > 550 ? 550 / img.width : 1;
+                    const canvas = document.createElement("canvas");
+                    canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+                    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const b64 = canvas.toDataURL("image/jpeg", 0.45);
+                    if (slot === 1) uploadedPhoto1Base64 = b64; else uploadedPhoto2Base64 = b64;
+                    imgEl.src = b64; box.style.display = "block";
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        async function handleAddPart(event) {
+            event.preventDefault();
+            const collectedItems = currentChecklistItems.filter(i => i.checked).map(i => ({ name: i.name, partNumber: i.partNumber, qty: i.qty }));
+            if (!collectedItems.length) { alert("Centang minimal 1 item sparepart."); return; }
+            const payload = {
+                id: Date.now(),
+                wo: normalizeWoKey(document.getElementById("inputWO").value),
+                typeTransaksi: document.getElementById("inputTypeTransaksi").value.trim(),
+                poNumber: document.getElementById("inputPO").value.trim(),
+                spbDate: document.getElementById("inputSpbDate").value.trim(),
+                sjStatus: document.getElementById("inputStatusSJ").value,
+                picAmbil: document.getElementById("picAmbil").value.trim(),
+                tanggalAmbilWorkshop: document.getElementById("tanggalAmbilWorkshop").value,
+                items: collectedItems,
+                location: document.getElementById("inputLocation").value.trim(),
+                photo1: uploadedPhoto1Base64 || "",
+                photo2: uploadedPhoto2Base64 || ""
+            };
+            await fetch(APPS_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+            alert("Berhasil menyimpan ke cloud.");
+            document.getElementById("addPartForm").reset();
+            resetChecklistForm();
+            switchPage("searchView");
+            renderParts();
+        }
+        function onSearchInput() {
+            if ((document.getElementById("searchInput").value || "").trim()) {
+                pendingWarehouseOnly = false;
+                pendingAdmOnly = false;
+            }
+            filterSpareparts();
+        }
+        function filterSpareparts() {
+            const input = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+            const typeFilter = (document.getElementById("filterTypeTransaksi").value || "").toLowerCase();
+            const cards = document.getElementsByClassName("card");
+            let visible = 0;
+            for (let i = 0; i < cards.length; i++) {
+                const match = (!input || (cards[i].getAttribute("data-search") || "").includes(input))
+                    && (!typeFilter || (cards[i].getAttribute("data-type") || "") === typeFilter)
+                    && (!pendingWarehouseOnly || cards[i].getAttribute("data-pending-wh") === "1");
+                cards[i].style.display = match ? "" : "none";
+                if (match) visible++;
+            }
+            document.getElementById("noResults").style.display = visible === 0 ? "block" : "none";
+        }
+        function escapeHtml(text) { const d = document.createElement("div"); d.textContent = String(text ?? ""); return d.innerHTML; }
+        function updateGreeting() {
+            const now = new Date(), h = now.getHours();
+            document.getElementById("greetingText").innerText = h >= 11 && h < 15 ? "Selamat Siang, Tim! 👋" : h >= 15 && h < 18 ? "Selamat Sore, Tim! 👋" : h >= 18 || h < 4 ? "Selamat Malam, Tim! 👋" : "Selamat Pagi, Tim! 👋";
+            document.getElementById("liveClock").innerText = now.toLocaleTimeString("id-ID");
+        }
+        function switchPage(pageId, skipRender = false) {
+            if (pageId !== "searchView") {
+                pendingWarehouseOnly = false;
+                pendingAdmOnly = false;
+            }
+            document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
+            document.getElementById(pageId).classList.add("active");
+            window.scrollTo(0, 0);
+            if (!skipRender && (pageId === "searchView" || pageId === "homeView" || pageId === "inputView")) renderParts();
+        }
+        setInterval(updateGreeting, 1000);
+        updateGreeting();
+        populateTypeTransaksiDropdowns();
+        renderChecklistUI();
+        renderParts();
+    </script>
+</body>
+</html>
